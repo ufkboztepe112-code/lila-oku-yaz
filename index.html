@@ -27,6 +27,7 @@ body{
     linear-gradient(160deg,#f7ecff,#fdf0f7 55%,#eef4ff);
   background-attachment:fixed;
   -webkit-user-select:none; user-select:none;
+  touch-action:manipulation;   /* tablette hızlı dokunuşlar sayfayı yakınlaştırmasın */
 }
 /* yolculuk temaları: her durağın resmi sayfanın, oyun kartının ve Lila'nın arkasında görünür */
 body[data-theme="bahce"]{--scene:url(img/bg-bahce.jpg)}
@@ -37,6 +38,8 @@ body[data-theme="uzay"]{--scene:url(img/bg-uzay.jpg)}
 body[data-theme]{background:var(--scene) center/cover fixed}
 body[data-theme] .play{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.93) 0 38%,rgba(255,255,255,.6) 100%),var(--scene) center/cover}
 body[data-theme="uzay"] .play{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.94) 0 40%,rgba(255,255,255,.74) 100%),var(--scene) center/cover}
+/* klavye sahnenin üstünde kalınca soluk tuşlar okunmuyordu: altına açık bir zemin */
+body[data-theme] .kb{background:rgba(255,255,255,.72);padding:8px 10px;border-radius:20px}
 body[data-theme] .sideLila{background:var(--scene) center bottom/cover;border-radius:18px;overflow:hidden}
 .scene{height:clamp(110px,22vh,190px);border-radius:20px;border:3px solid var(--cizgi);background:var(--scene) center/cover;margin-bottom:12px}
 button{font-family:inherit;color:inherit;cursor:pointer}
@@ -126,7 +129,9 @@ h1,h2,h3,p{margin:0}
 .ch.shake{animation:shake .3s ease;color:var(--kirmizi)}
 .sp{width:.55em;text-align:center;font-size:.55em;color:transparent;padding-bottom:.25em}
 .sp.cur{color:var(--pembe)}
-#target.read .ch{color:var(--lila-d);border-bottom-color:transparent;animation:none}
+/* okuma anı: sınıf adı .read olmamalı; o ad alttaki mikrofon kutusunun ve kelimeleri alt alta dizerdi */
+#target.okunuyor .ch{color:var(--lila-d);border-bottom-color:transparent;animation:none}
+#target.okunuyor .sp{color:transparent}
 /* dikte: yazılmamış harfler gizli, yerinde çizgi var */
 #target.dikte .ch:not(.done):not(.sp){color:transparent;border-bottom-color:var(--cizgi);margin:0 .03em}
 #target.dikte .ch.cur:not(.sp){border-bottom-color:var(--pembe)}
@@ -307,6 +312,8 @@ h1,h2,h3,p{margin:0}
 .confetti{position:fixed;top:-20px;width:12px;height:16px;border-radius:3px;z-index:50;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 
+/* yatay tablet: durak şeridi tek satırda kalsın diye yalnızca bulunulan durağın adı yazılır */
+@media (max-width:1200px){.st:not(.cur) span{display:none}.st:not(.cur){padding:3px}}
 @media (max-width:900px){
   #game{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100dvh}
   .side{order:-1;flex-direction:row;align-items:center}
@@ -320,6 +327,12 @@ h1,h2,h3,p{margin:0}
   .st span{display:none}.st{padding:3px}
   .kb{--k:clamp(20px,6.4vw,48px);gap:4px}.kb .row{gap:3px}.play{padding:12px 8px}
   .node{width:60px}.node span{display:none}
+}
+/* dikey tablet: parmakla basmak için daha büyük tuşlar ve mini oyun taşları */
+@media (min-width:600px) and (max-width:900px){
+  .kb{--k:clamp(40px,7vw,60px);gap:6px}.kb .row{gap:5px}
+  .slot,.tile{min-width:clamp(58px,9vw,92px);height:clamp(66px,10.5vw,104px);font-size:clamp(38px,6.4vw,60px)}
+  .slot.word,.tile.word{font-size:clamp(28px,4.6vw,42px)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -849,9 +862,66 @@ const sfx = {
 };
 /* Türkçe ses: "Dinle", dikte ve Lila'nın konuşması */
 let trVoice = null, wordTalk = false, lastU = null;
-function loadVoices() { try { const v = speechSynthesis.getVoices(); trVoice = v.find(x => /^tr/i.test(x.lang)) || null; } catch (e) {} $('#btnListen').style.display = trVoice ? '' : 'none'; $('#btnDikte').disabled = !trVoice; }
+/* cihazda birden çok Türkçe ses varsa en doğal olanı seç (Edge "Online (Natural)", Chrome "Google") */
+function loadVoices() { try { const v = speechSynthesis.getVoices().filter(x => /^tr/i.test(x.lang)); trVoice = v.find(x => /natural|neural/i.test(x.name)) || v.find(x => /online|google/i.test(x.name)) || v[0] || null; } catch (e) {} $('#btnListen').style.display = trVoice ? '' : 'none'; $('#btnDikte').disabled = !trVoice; }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } else { $('#btnListen').style.display = 'none'; $('#btnDikte').disabled = true; }
+
+/* Lila'nın kayıtlı sesi: ses/ klasöründeki hazır kayıtlar. Anahtar, oyunda söylenen cümlenin kendisidir. */
+const VO = {
+  'Merhaba, Belis! İlk durak Çiçek Bahçesi. Kelimeyi yaz, sonra sesli oku.': 'merhaba-belis-bahce',
+  'Merhaba, Belis!': 'merhaba-belis', 'Merhaba!': 'merhaba', 'Tebrikler, Belis!': 'tebrikler-belis', 'Tebrikler!': 'tebrikler',
+  'İlk durak Çiçek Bahçesi. Kelimeyi yaz, sonra sesli oku.': 'bahce', 'İlk durak Çiçek Bahçesi.': 'bahce-kisa',
+  'Dinle ve duyduğunu yaz. Sonra sesli oku.': 'dikte',
+  'Orman! Arada boşluk tuşuna basmayı unutma!': 'orman', 'Deniz! Biraz daha uzun. Sen yaparsın!': 'deniz',
+  'Bulutlar! Cümle nokta ile biter. Noktayı da yaz!': 'bulut', 'Uzay! Son durak! En büyük ödül seni bekliyor.': 'uzay',
+  'Orman!': 'orman-kisa', 'Deniz!': 'deniz-kisa', 'Bulutlar!': 'bulut-kisa', 'Uzay!': 'uzay-kisa',
+  'Süre doldu! Olsun, bir daha deneyelim.': 'sure', 'Ateş serisi!': 'ates',
+  'Şimdi sesli oku. Seni dinliyorum!': 'oku-dinle', 'Şimdi sesli oku!': 'oku',
+  'Çok güzel okudun!': 'okudun-1', 'Bravo!': 'okudun-2', 'Okuman harika!': 'okudun-3', 'Aferin sana!': 'okudun-4',
+  'Bu yazıda hangisi var? Resmini seç!': 'soru-yazi', 'Okuduğun hangisi? Resmini seç!': 'soru',
+  'Evet, doğru!': 'dogru', 'İşte bu!': 'iste-bu', 'O değil. Bir daha bak!': 'degil',
+  'Mini oyun! Harfleri sıraya diz.': 'mini-sirala', 'Mini oyun! Eksik harfi bul.': 'mini-eksik', 'Mini oyun! Harfleri sırayla patlat.': 'mini-balon',
+  'Mini oyun! Cümleyi kur. Cümle büyük harfle başlar, nokta ile biter.': 'mini-cumle',
+  'Harika!': 'mini-ok-1', 'Çok iyiydi!': 'mini-ok-2', 'Süper oynadın!': 'mini-ok-3',
+  'Ödül zamanı!': 'odul', 'Lila için bir elbise seç.': 'sec-elbise', 'Lila için bir taç seç.': 'sec-tac', 'Lila için bir ayakkabı seç.': 'sec-ayakkabi',
+  'Lila için bir eşya seç.': 'sec-esya', 'Lila için bir kanat seç.': 'sec-kanat',
+  'Civciv geldi! Yeni arkadaşın.': 'pet-civciv', 'Kedi geldi! Yeni arkadaşın.': 'pet-kedi', 'Ejderha geldi! Yeni arkadaşın.': 'pet-ejderha'
+};
+for (let i = 1; i <= 10; i++) VO[`On üzerinden ${i} aldın.`] = 'puan-' + i;
+/* Bir metni kayıtlara böl: önce tamamını, olmazsa cümle cümle (en uzun eşleşme) arar. Tek cümlesi bile kayıtlı değilse null. */
+function voFind(t) {
+  if (S.name) t = t.replace(', ' + S.name + '!', /^bel[iıİI]s$/i.test(S.name.trim()) ? ', Belis!' : '!');   // kayıtlı ad yoksa adsız selam
+  const id = k => Object.prototype.hasOwnProperty.call(VO, k) ? VO[k] : null;
+  if (id(t)) return [id(t)];
+  const seg = (t.match(/[^.!?]+[.!?]+/g) || []).map(s => s.trim()), out = [];
+  if (seg.join(' ') !== t) return null;
+  for (let i = 0, j; i < seg.length; i = j) {
+    for (j = seg.length; j > i && !id(seg.slice(i, j).join(' ')); j--);
+    if (j === i) return null;
+    out.push(id(seg.slice(i, j).join(' ')));
+  }
+  return out.length ? out : null;
+}
+/* Tek bir ses öğesi yeniden kullanılır (tablette ilk dokunuştan sonra çalmaya izin verilir); kayıtlar sırayla çalınır. */
+const voEl = new Audio(); voEl.preload = 'auto';
+let voOn = false, voTok = 0;
+function voStop() { voTok++; voOn = false; try { voEl.pause(); } catch (e) {} }
+function voPlay(ids, fallback) {
+  voStop(); try { speechSynthesis.cancel(); } catch (e) {} wordTalk = false;
+  const tok = voTok, q = ids.slice(); let played = 0; voOn = true;
+  const fail = () => { if (tok !== voTok) return; voStop(); if (!played && fallback) fallback(); };   // kayıt açılamazsa cihazın sesine dön
+  const next = () => {
+    if (tok !== voTok) return;
+    if (!q.length) { voOn = false; return; }
+    voEl.src = 'ses/' + q.shift() + '.mp3';
+    const p = voEl.play(); if (p && p.catch) p.catch(e => { if (!e || e.name !== 'AbortError') fail(); });
+  };
+  voEl.onended = () => { played++; next(); };
+  voEl.onerror = fail;
+  next();
+}
 function speak(text, o = {}) {
+  voStop();
   if (!trVoice) return;
   try {
     speechSynthesis.cancel();
@@ -861,17 +931,24 @@ function speak(text, o = {}) {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-const quiet = () => { try { speechSynthesis.cancel(); } catch (e) {} wordTalk = false; };
-const speaking = () => { try { return speechSynthesis.speaking; } catch (e) { return false; } };
+const quiet = () => { voStop(); try { speechSynthesis.cancel(); } catch (e) {} wordTalk = false; };
+const speaking = () => { if (voOn) return true; try { return speechSynthesis.speaking; } catch (e) { return false; } };
 function afterSpeech(fn) {   // Lila konuşurken mikrofon açılmasın: konuşma bitince çağır
   const t0 = Date.now();
   const iv = setInterval(() => { if (Date.now() - t0 > 450 && (!speaking() || Date.now() - t0 > 6000)) { clearInterval(iv); setTimeout(fn, 200); } }, 100);
 }
-/* Lila'nın balonu; ayar açıksa sesli de söyler (mikrofon dinlerken veya kelime okunurken susar) */
-function say(t, mute) {
+/* Lila'nın sesi: cümlenin kaydı varsa onu çalar, yoksa cihazın Türkçe sesiyle okur */
+function lilaTalk(t) {
+  t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}“”"]/gu, '').replace(/\s+/g, ' ').trim();
+  const tts = () => speak(t, { rate: 1, pitch: 1.1 }), ids = voFind(t);
+  if (ids) voPlay(ids, tts); else tts();
+}
+/* Lila'nın balonu; ayar açıksa sesli de söyler (mikrofon dinlerken veya kelime okunurken susar).
+   vo verilirse balondaki yazı yerine o söylenir (ör. sayı içeren cümlenin kayıtlı kısmı). */
+function say(t, mute, vo) {
   $('#bubble').textContent = t;
-  if (mute || !S.settings.voice || !trVoice || rec || wordTalk) return;
-  speak(t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}“”"]/gu, ''), { rate: 1, pitch: 1.35 });
+  if (mute || !S.settings.voice || rec || wordTalk) return;
+  lilaTalk(vo || t);
 }
 
 function confetti(n = 60) {
@@ -1051,7 +1128,7 @@ function onChar(ch) {
     if (G.combo > S.stats.bestCombo) S.stats.bestCombo = G.combo;
     if (G.combo % 10 === 0) {   // seri ateşi: her 10 hatasız harfte bonus yıldız
       G.bonus++; S.coins++; S.xp++; $('#stStar').textContent = G.stars + G.bonus;
-      sfx.fire(); drawSideLila('happy', true); say(`Ateş serisi! ${G.combo} harf üst üste! 🔥`, G.dikte); checkBadges();
+      sfx.fire(); drawSideLila('happy', true); say(`Ateş serisi! ${G.combo} harf üst üste! 🔥`, G.dikte, 'Ateş serisi!'); checkBadges();
     }
     if (G.i >= G.chars.length) typedDone();
   } else {
@@ -1104,7 +1181,7 @@ const micOn = () => !!SRClass && S.settings.mic && !micBlocked;
 function startRead() {
   if (!G || G.phase !== 'typed') return;
   G.phase = 'read';
-  $('#play').classList.add('reading'); $('#target').classList.remove('dikte'); $('#target').classList.add('read');
+  $('#play').classList.add('reading'); $('#target').classList.remove('dikte'); $('#target').classList.add('okunuyor');
   $('#instr').textContent = '📖 Şimdi sesli oku!'; $('#combo').classList.remove('on');
   drawSideLila();
   say(micOn() ? 'Şimdi sesli oku. Seni dinliyorum!' : 'Şimdi sesli oku!');
@@ -1174,7 +1251,7 @@ $('#quiz').onclick = e => {
 };
 function nextRound() {
   if (!G || G.phase !== 'between') return;
-  $('#target').classList.remove('read'); $('#play').classList.remove('reading', 'quizzing');
+  $('#target').classList.remove('okunuyor'); $('#play').classList.remove('reading', 'quizzing');
   G.round++; save();
   if (G.round >= ASAMALAR[G.stage].rounds) startMini(); else startRound();
 }
@@ -1314,7 +1391,7 @@ function finish() {
   mountWardrobe($('#fWard'), 'Lila\'yı giydir', false);
   show('final'); confetti(120); sfx.win();
   $('#bubble').textContent = '';
-  if (S.settings.voice) speak(`Tebrikler${adi()}! On üzerinden ${score} aldın.`, { rate: 1, pitch: 1.35 });
+  if (S.settings.voice) lilaTalk(`Tebrikler${adi()}! On üzerinden ${score} aldın.`);
   if (!S.pet && S.xp >= PET_XP[0]) setTimeout(showHatch, 1800);
 }
 /* Yumurta çatlıyor: üç yumurtadan birini seç, içinden arkadaşın çıksın */
@@ -1330,7 +1407,7 @@ function showHatch() {
     $('#petEggs').innerHTML = `<div class="petBig">${petSVG(S.pet, petLevel())}</div>`;
     $('#petTitle').textContent = `${PET[S.pet].e} ${PET[S.pet].n} geldi!`; $('#petSub').textContent = 'Yıldız topladıkça büyüyecek. Ona iyi bak!';
     $('#petOk').style.display = ''; $('#fPet').textContent = petStatus(); checkBadges();
-    if (S.settings.voice) speak(`${PET[S.pet].n} geldi! Yeni arkadaşın.`, { rate: 1, pitch: 1.35 });
+    if (S.settings.voice) lilaTalk(`${PET[S.pet].n} geldi! Yeni arkadaşın.`);
   };
   ov('ovPet', true);
 }
@@ -1469,14 +1546,14 @@ $('#btnSet').onclick = () => {
   $('#weakRep').innerHTML = weak.length ? weak.map(x => `<b>${x.c}</b> %${Math.round(x.r * 100)} yanlış`).join(' &nbsp; ') : (Object.keys(S.letters).length ? 'Belirgin bir zorluk görünmüyor. 👍' : 'Henüz yeterli veri yok; birkaç oyundan sonra burada görünür.');
   $('#setLet').value = S.settings.letters; $('#setSpd').value = S.settings.speed; $('#setCustom').value = S.custom.join('\n');
   $('#setMic').checked = S.settings.mic && !!SRClass; $('#setMic').disabled = !SRClass; $('#setSnd').checked = S.settings.sound;
-  $('#setVoice').checked = S.settings.voice && !!trVoice; $('#setVoice').disabled = !trVoice;
+  $('#setVoice').checked = S.settings.voice;
   if (!SRClass) $('#micNote').textContent = 'Bu tarayıcı ses tanımayı desteklemiyor (Chrome veya Edge önerilir). Okuma "Okudum" düğmesiyle onaylanır.';
-  if (!trVoice) $('#voiceNote').textContent = 'Bu bilgisayarda Türkçe ses bulunamadı; Lila\'nın konuşması ve dikte kullanılamıyor.';
+  if (!trVoice) $('#voiceNote').textContent = 'Lila kayıtlı sesiyle konuşur. Bu cihazda Türkçe okuma sesi bulunamadığı için "Dinle" ve dikte kullanılamıyor.';
   ov('ovSet', true);
 };
 $('#setOk').onclick = () => {
   S.settings.letters = +$('#setLet').value; S.settings.speed = $('#setSpd').value; S.custom = cleanCustom($('#setCustom').value);
-  S.settings.mic = $('#setMic').checked; S.settings.sound = $('#setSnd').checked; if (trVoice) S.settings.voice = $('#setVoice').checked; micBlocked = false;
+  S.settings.mic = $('#setMic').checked; S.settings.sound = $('#setSnd').checked; S.settings.voice = $('#setVoice').checked; micBlocked = false;
   save(); ov('ovSet', false);
 };
 $('#setReset').onclick = () => { if (confirm('Tüm ödüller, yıldızlar, rozetler ve ayarlar silinsin mi?')) { S = DEFAULTS(); save(); refreshHome(); ov('ovSet', false); } };
