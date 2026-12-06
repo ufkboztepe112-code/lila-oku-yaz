@@ -28,12 +28,17 @@ body{
   background-attachment:fixed;
   -webkit-user-select:none; user-select:none;
 }
-/* yolculuk temaları: her aşama başka bir yer */
-body[data-theme="bahce"]{background:radial-gradient(circle at 10% 90%,#ffd6ea 0 8%,transparent 9%),radial-gradient(circle at 90% 85%,#fff3b0 0 7%,transparent 8%),linear-gradient(170deg,#e4fbe2,#fff1f7 70%);background-attachment:fixed}
-body[data-theme="orman"]{background:radial-gradient(circle at 8% 88%,#a9dba0 0 10%,transparent 11%),radial-gradient(circle at 92% 90%,#bfe6a8 0 9%,transparent 10%),linear-gradient(170deg,#cfeccd,#eef9da);background-attachment:fixed}
-body[data-theme="deniz"]{background:radial-gradient(circle at 15% 92%,#8fd0ff 0 10%,transparent 11%),radial-gradient(circle at 85% 95%,#a9e3ff 0 12%,transparent 13%),linear-gradient(180deg,#d6f2ff,#a9dcff);background-attachment:fixed}
-body[data-theme="bulut"]{background:radial-gradient(circle at 15% 15%,#fff 0 8%,transparent 9%),radial-gradient(circle at 85% 20%,#fff 0 10%,transparent 11%),linear-gradient(180deg,#bfe3ff,#fff3d6);background-attachment:fixed}
-body[data-theme="uzay"]{background:radial-gradient(circle,#fff 0 1.2px,transparent 2px) 0 0/130px 130px,radial-gradient(circle,#ffe9a8 0 1.6px,transparent 2.6px) 40px 70px/190px 190px,linear-gradient(160deg,#241a52,#4a2c8a);background-attachment:fixed}
+/* yolculuk temaları: her durağın resmi sayfanın, oyun kartının ve Lila'nın arkasında görünür */
+body[data-theme="bahce"]{--scene:url(img/bg-bahce.jpg)}
+body[data-theme="orman"]{--scene:url(img/bg-orman.jpg)}
+body[data-theme="deniz"]{--scene:url(img/bg-deniz.jpg)}
+body[data-theme="bulut"]{--scene:url(img/bg-bulut.jpg)}
+body[data-theme="uzay"]{--scene:url(img/bg-uzay.jpg)}
+body[data-theme]{background:var(--scene) center/cover fixed}
+body[data-theme] .play{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.93) 0 38%,rgba(255,255,255,.6) 100%),var(--scene) center/cover}
+body[data-theme="uzay"] .play{background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.94) 0 40%,rgba(255,255,255,.74) 100%),var(--scene) center/cover}
+body[data-theme] .sideLila{background:var(--scene) center bottom/cover;border-radius:18px;overflow:hidden}
+.scene{height:clamp(110px,22vh,190px);border-radius:20px;border:3px solid var(--cizgi);background:var(--scene) center/cover;margin-bottom:12px}
 button{font-family:inherit;color:inherit;cursor:pointer}
 h1,h2,h3,p{margin:0}
 
@@ -99,8 +104,6 @@ h1,h2,h3,p{margin:0}
 .st.done i{background:var(--nane);color:#fff}
 .play{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:14px 18px 16px;position:relative;overflow:hidden;transition:border-color .2s, box-shadow .2s}
 .play.fire{border-color:#ffb300;box-shadow:0 0 0 5px rgba(255,179,0,.28),0 10px 0 rgba(139,92,246,.12)}
-.decor{position:absolute;bottom:10px;font-size:clamp(26px,5vh,44px);pointer-events:none;line-height:1}
-.decor.l{left:14px}.decor.r{right:14px}
 .timer{width:100%;display:flex;align-items:center;gap:10px}
 .track{flex:1;height:20px;border-radius:999px;background:var(--lila-l);overflow:hidden;border:2px solid var(--cizgi)}
 .fill{height:100%;width:100%;border-radius:999px;background:var(--nane);transition:background .3s}
@@ -194,7 +197,7 @@ h1,h2,h3,p{margin:0}
 .blankWord{font:700 clamp(46px,9vh,84px) var(--okuma);letter-spacing:.06em;line-height:1.1}
 .blankWord u{text-decoration:none;display:inline-block;min-width:.7em;border-bottom:.09em solid var(--pembe);color:var(--nane-d);text-align:center}
 .bWord{font:700 clamp(34px,7vh,58px) var(--okuma);letter-spacing:.05em;line-height:1.1}
-.sky{position:relative;flex:1;min-height:170px;width:100%;overflow:hidden;border-radius:20px;background:linear-gradient(#dff3ff,#fdfaff)}
+.sky{position:relative;flex:1;min-height:170px;width:100%;overflow:hidden;border-radius:20px;background:linear-gradient(rgba(223,243,255,.75),rgba(253,250,255,.45))}
 .balloon{position:absolute;top:0;width:60px;height:72px;padding:0;border:0;border-radius:50%/46% 46% 54% 54%;background:var(--c);color:#fff;font:700 34px var(--okuma);animation:rise linear infinite;box-shadow:inset -6px -8px 0 rgba(0,0,0,.13)}
 .balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:24px;background:#b9a8d8}
 .balloon.no{animation-play-state:paused;filter:brightness(.75)}
@@ -316,7 +319,6 @@ h1,h2,h3,p{margin:0}
   .rwLila,.wLila{height:190px}
   .st span{display:none}.st{padding:3px}
   .kb{--k:clamp(20px,6.4vw,48px);gap:4px}.kb .row{gap:3px}.play{padding:12px 8px}
-  .decor{display:none}
   .node{width:60px}.node span{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -362,7 +364,6 @@ h1,h2,h3,p{margin:0}
       <button class="btn ghost small" id="btnSound" title="Ses">🔊</button>
     </div>
     <div class="card play" id="play">
-      <div class="decor l" id="decL"></div><div class="decor r" id="decR"></div>
       <div class="timer"><div class="track"><div class="fill" id="fill"></div></div><div class="secs" id="secs"></div></div>
       <div class="instr" id="instr"></div>
       <div class="targetWrap">
@@ -426,6 +427,7 @@ h1,h2,h3,p{margin:0}
 
 <!-- ============ KATMANLAR ============ -->
 <div class="overlay" id="ovIntro"><div class="card sheet">
+  <div class="scene"></div>
   <div class="map" id="inMap"></div>
   <div class="introNo" id="inNo"></div>
   <h2 id="inTitle"></h2><p id="inDesc"></p>
@@ -545,11 +547,11 @@ function grupOf(text) {
 
 /* Yolculuk: her aşama haritada bir durak */
 const ASAMALAR = [
-  { pool: 'kelime', title: 'Kelimeler',     place: 'Çiçek Bahçesi', pIcon: '🌷', theme: 'bahce', decor: ['🌷', '🦋'], desc: 'Kelimeyi yaz, sonra sesli oku.',          rounds: 4, cat: 'dress', mini: 'sirala' },
-  { pool: 'iki',    title: 'İki Kelime',    place: 'Orman',         pIcon: '🌲', theme: 'orman', decor: ['🍄', '🦊'], desc: 'Arada boşluk tuşuna basmayı unutma!',     rounds: 3, cat: 'head',  mini: 'eksik' },
-  { pool: 'uc',     title: 'Üç Kelime',     place: 'Deniz',         pIcon: '🌊', theme: 'deniz', decor: ['🐠', '🐚'], desc: 'Biraz daha uzun. Sen yaparsın!',          rounds: 3, cat: 'shoes', mini: 'balon' },
-  { pool: 'cumle',  title: 'Cümleler',      place: 'Bulutlar',      pIcon: '🌈', theme: 'bulut', decor: ['☁️', '🎈'], desc: 'Cümle nokta ile biter. Noktayı da yaz!',  rounds: 3, cat: 'hand',  mini: 'cumle' },
-  { pool: 'uzun',   title: 'Uzun Cümleler', place: 'Uzay',          pIcon: '🚀', theme: 'uzay',  decor: ['🪐', '🌟'], desc: 'Son durak! En büyük ödül seni bekliyor.', rounds: 2, cat: 'wings', mini: null }
+  { pool: 'kelime', title: 'Kelimeler',     place: 'Çiçek Bahçesi', pIcon: '🌷', theme: 'bahce', desc: 'Kelimeyi yaz, sonra sesli oku.',          rounds: 4, cat: 'dress', mini: 'sirala' },
+  { pool: 'iki',    title: 'İki Kelime',    place: 'Orman',         pIcon: '🌲', theme: 'orman', desc: 'Arada boşluk tuşuna basmayı unutma!',     rounds: 3, cat: 'head',  mini: 'eksik' },
+  { pool: 'uc',     title: 'Üç Kelime',     place: 'Deniz',         pIcon: '🌊', theme: 'deniz', desc: 'Biraz daha uzun. Sen yaparsın!',          rounds: 3, cat: 'shoes', mini: 'balon' },
+  { pool: 'cumle',  title: 'Cümleler',      place: 'Bulutlar',      pIcon: '🌈', theme: 'bulut', desc: 'Cümle nokta ile biter. Noktayı da yaz!',  rounds: 3, cat: 'hand',  mini: 'cumle' },
+  { pool: 'uzun',   title: 'Uzun Cümleler', place: 'Uzay',          pIcon: '🚀', theme: 'uzay',  desc: 'Son durak! En büyük ödül seni bekliyor.', rounds: 2, cat: 'wings', mini: null }
 ];
 const HIZ = { rahat: { per: 7, base: 8, hint: 2000 }, normal: { per: 4.5, base: 6, hint: 4500 }, hizli: { per: 2.6, base: 4, hint: 9000 } };
 
@@ -705,15 +707,12 @@ function eggInner(fill = '#fff6d8', crack = false) {
 }
 function petInner(type = S.pet, lv = petLevel()) {
   if (!type) return eggInner('#fff6d8', S.xp >= PET_XP[0] / 2);
-  const E = '<circle cx="42" cy="35" r="3.4" fill="#3d2a63"/><circle cx="58" cy="35" r="3.4" fill="#3d2a63"/>';
-  let b;
-  if (type === 'civciv') b = `<path d="M42 93 v-6 M58 93 v-6" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="68" rx="25" ry="23" fill="#ffd84d" ${O2}/><circle cx="50" cy="37" r="21" fill="#ffd84d" ${O2}/><ellipse cx="29" cy="68" rx="8" ry="13" transform="rotate(15 29 68)" fill="#ffc21a" ${O2}/><ellipse cx="71" cy="68" rx="8" ry="13" transform="rotate(-15 71 68)" fill="#ffc21a" ${O2}/>${E}<polygon points="44,41 56,41 50,50" fill="#ff8a3d" ${O2}/><path d="M46 17 Q50 6 54 17" fill="none" ${O2}/>`;
-  else if (type === 'kedi') b = `<path d="M72 80 Q93 72 86 52" fill="none" stroke="#ff9d4d" stroke-width="8" stroke-linecap="round"/><ellipse cx="50" cy="70" rx="24" ry="23" fill="#ffb26b" ${O2}/><polygon points="30,28 34,7 48,21" fill="#ffb26b" ${O2}/><polygon points="70,28 66,7 52,21" fill="#ffb26b" ${O2}/><circle cx="50" cy="38" r="22" fill="#ffb26b" ${O2}/><ellipse cx="50" cy="75" rx="12" ry="14" fill="#fff3e0"/>${E}<ellipse cx="50" cy="43" rx="3" ry="2" fill="#ff7fa8"/><path d="M50 45 Q46 51 42 47 M50 45 Q54 51 58 47 M30 42 h-10 M30 46 l-9 3 M70 42 h10 M70 46 l9 3" fill="none" stroke="#6b4fa0" stroke-width="2" stroke-linecap="round"/>`;
-  else b = `<polygon points="27,60 3,42 24,80" fill="#b89bff" ${O2}/><polygon points="73,60 97,42 76,80" fill="#b89bff" ${O2}/><ellipse cx="50" cy="70" rx="24" ry="23" fill="#7ad67a" ${O2}/><ellipse cx="50" cy="75" rx="13" ry="15" fill="#e7ffd6"/><polygon points="37,21 33,6 46,16" fill="#ffd23f" ${O2}/><polygon points="63,21 67,6 54,16" fill="#ffd23f" ${O2}/><circle cx="50" cy="38" r="22" fill="#7ad67a" ${O2}/>${E}<circle cx="46" cy="45" r="1.6" fill="#3d2a63"/><circle cx="54" cy="45" r="1.6" fill="#3d2a63"/><path d="M42 50 Q50 57 58 50" fill="none" ${O2}/>`;
-  const ex = lv >= 3 ? `<polygon points="39,19 41,5 46,13 50,2 54,13 59,5 61,19" fill="#ffd23f" ${O2}/>` + star(86, 22, 6, '#ffd23f') + star(12, 30, 5, '#ffd23f')
-    : lv === 2 ? `<path d="M68 22 L56 14 L57 30Z M68 22 L80 14 L79 30Z" fill="#ff5a8a" ${O2}/><circle cx="68" cy="22" r="4" fill="#ff9dbd" ${O2}/>` : '';
+  // resim 100x100 kutunun altına oturur; üstte taç için boşluk kalır
+  const img = `<image href="img/pet-${type}.png" x="9" y="18" width="82" height="82"/>`;
+  const ex = lv >= 3 ? `<polygon points="39,21 41,7 46,15 50,4 54,15 59,7 61,21" fill='#ffd23f' ${O2}/>` + star(90, 30, 6, '#ffd23f') + star(9, 36, 5, '#ffd23f')
+    : lv === 2 ? star(90, 32, 5, '#ffd23f') + heart(10, 40, 4.5, '#ff6fae') : '';
   const s = [0, .7, .86, 1][lv] || 1;
-  return `<g transform="translate(50 95) scale(${s}) translate(-50 -95)">${b}${ex}</g>`;
+  return `<g transform="translate(50 100) scale(${s}) translate(-50 -100)">${img}${ex}</g>`;
 }
 const petSVG = (type, lv) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${petInner(type, lv)}</svg>`;
 function petStatus() {
@@ -998,7 +997,7 @@ let introAt = 0;
 function showIntro() {
   const a = ASAMALAR[G.stage], c = CATS.find(x => x.id === a.cat);
   G.phase = 'intro'; drawStages();
-  document.body.dataset.theme = a.theme; $('#decL').textContent = a.decor[0]; $('#decR').textContent = a.decor[1];
+  document.body.dataset.theme = a.theme;
   $('#inMap').innerHTML = ASAMALAR.map((x, i) => `<div class="node ${i < G.stage ? 'done' : i === G.stage ? 'cur' : ''}"><b>${i < G.stage ? '✓' : x.pIcon}</b><span>${x.place}</span></div>`).join('');
   const desc = G.dikte ? 'Dinle ve duyduğunu yaz. Sonra sesli oku.' : a.desc;
   $('#inNo').textContent = `${G.stage + 1}. Durak: ${a.place}`;
