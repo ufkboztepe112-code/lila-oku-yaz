@@ -199,6 +199,28 @@ h1,h2,h3,p{margin:0}
 .slot.word{min-width:clamp(90px,10vw,150px)}
 .tile.used{visibility:hidden}
 .tile.no{animation:shake .3s;border-color:var(--kirmizi)}
+.tile.ok{border-color:var(--nane);background:#e3fbf3;box-shadow:0 5px 0 var(--nane)}
+/* eş bulma kartları */
+.mem{display:grid;grid-template-columns:repeat(3,auto);gap:10px}
+.memCard{width:clamp(96px,13vw,156px);height:clamp(74px,10vw,112px);border-radius:16px;border:3px solid var(--lila);background:var(--lila-l);box-shadow:0 5px 0 var(--lila-d);font:700 clamp(30px,3.4vw,44px) var(--okuma);color:var(--lila-d);display:grid;place-items:center;padding:0 4px}
+.memCard.open{background:#fff;color:var(--ink);font-size:clamp(22px,2.6vw,34px)}
+.memCard.open.emo{font-size:clamp(40px,5vw,60px)}
+.memCard.ok{border-color:var(--nane);background:#e3fbf3;box-shadow:0 5px 0 var(--nane)}
+/* günlük görevler, arkadaş bakımı, mini oyun seçimi, haftalık rapor */
+.tasks{margin-top:12px;display:grid;gap:6px}
+.task{display:flex;align-items:center;gap:10px;background:#fdfaff;border:3px solid var(--cizgi);border-radius:14px;padding:4px 12px;font-weight:700;font-size:16px}
+.task.done{border-color:var(--nane);background:#e3fbf3}
+.task i{font-style:normal;font-size:20px}.task span{flex:1}.task em{font-style:normal;color:var(--ink2);white-space:nowrap}
+.petBtns{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.arcGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.arcGrid button{background:#fdfaff;border:3px solid var(--cizgi);border-radius:18px;padding:10px 4px;font-weight:700;font-size:15px;color:var(--ink)}
+.arcGrid button:hover{border-color:var(--pembe)}
+.arcGrid button i{display:block;font-style:normal;font-size:36px;line-height:1.2}
+.week{display:flex;gap:6px;align-items:flex-end;margin-top:8px}
+.week div{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--ink2)}
+.week i{display:block;background:var(--lila);border-radius:6px 6px 0 0;min-height:3px;margin-bottom:2px}
+.item.locked{cursor:pointer}
+@media (max-width:600px){.arcGrid{grid-template-columns:repeat(2,1fr)}}
 .blankWord{font:700 clamp(46px,9vh,84px) var(--okuma);letter-spacing:.06em;line-height:1.1}
 .blankWord u{text-decoration:none;display:inline-block;min-width:.7em;border-bottom:.09em solid var(--pembe);color:var(--nane-d);text-align:center}
 .bWord{font:700 clamp(34px,7vh,58px) var(--okuma);letter-spacing:.05em;line-height:1.1}
@@ -292,6 +314,10 @@ h1,h2,h3,p{margin:0}
 .roomCard{padding:12px}
 .roomCard h2{font-size:28px;font-weight:800;color:var(--lila-d);text-align:center;margin-bottom:8px}
 .room{width:100%;display:block;border-radius:20px}
+.yerler{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.yerler .tab{font-size:18px;padding:6px 16px}
+.tab.kilit{opacity:.6}
+.tab .yeni{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pembe);margin-left:5px;vertical-align:middle}
 .shop{padding:14px}
 .shopTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .bal{font-weight:800;font-size:24px;background:#fff6d6;border:3px solid var(--sari);border-radius:999px;padding:0 18px}
@@ -345,6 +371,7 @@ h1,h2,h3,p{margin:0}
     <div>
       <div class="homeLila" id="homeLila"></div>
       <div class="petBar" id="petBar"></div>
+      <div class="petBtns" id="petBtns"></div>
     </div>
     <div>
       <h1 class="title">Lila ile<br><span>Oku Yaz</span></h1>
@@ -356,14 +383,17 @@ h1,h2,h3,p{margin:0}
       <div class="homeBtns">
         <button class="btn pink big" id="btnPlay">▶ Oyna</button>
         <button class="btn mint" id="btnDikte" title="Kelimeyi görmeden, dinleyerek yaz">🎧 Dikte</button>
+        <button class="btn mint" id="btnArc" title="Mini oyunları istediğin zaman oyna">🎮 Mini Oyunlar</button>
       </div>
       <div class="homeBtns">
+        <button class="btn ghost small" id="btnFresh" style="display:none">🔁 Baştan başla</button>
         <button class="btn ghost small" id="btnRoom">🛋️ Belis'in Odası</button>
         <button class="btn ghost small" id="btnWard">👗 Gardırop</button>
         <button class="btn ghost small" id="btnAlbum">🏅 Rozetler</button>
         <button class="btn ghost small" id="btnSet">⚙ Veli</button>
       </div>
       <div class="chips" id="homeChips"></div>
+      <div class="tasks" id="homeTasks"></div>
     </div>
   </div>
 </section>
@@ -460,6 +490,12 @@ h1,h2,h3,p{margin:0}
   <button class="btn pink big" id="petOk" style="display:none">Merhaba!</button>
 </div></div>
 
+<div class="overlay" id="ovArc"><div class="card sheet" style="max-width:640px">
+  <h2>🎮 Mini Oyunlar</h2><p id="arcNote"></p>
+  <div class="arcGrid" id="arcGrid"></div>
+  <button class="btn ghost" id="arcHome">🏠 Ana sayfa</button>
+</div></div>
+
 <div class="overlay" id="ovPause"><div class="card sheet" style="max-width:460px">
   <h2>☕ Mola</h2><p>Süre durdu. Hazır olunca devam et.</p>
   <div class="sheetBtns"><button class="btn pink big" id="pzGo">Devam et</button><button class="btn ghost" id="pzHome">🏠 Oyundan çık</button></div>
@@ -467,6 +503,9 @@ h1,h2,h3,p{margin:0}
 
 <div class="overlay" id="ovSet"><div class="card sheet" style="max-width:600px">
   <h2>⚙ Veli ayarları</h2>
+  <div class="setRow"><label>Son 7 gün</label>
+    <div class="report" id="weekRep"></div>
+    <small>Sütunlar o gün oyunda geçen süreyi gösterir.</small></div>
   <div class="setRow"><label>Zorlandığı harfler</label>
     <div class="report" id="weakRep"></div>
     <small>Oyun, zorlandığı harflerin geçtiği kelimeleri daha sık sorar.</small></div>
@@ -493,6 +532,10 @@ h1,h2,h3,p{margin:0}
   <div class="setRow"><label class="check"><input type="checkbox" id="setVoice"><span>Lila sesli konuşsun
     <small id="voiceNote">Lila'nın söyledikleri ve aşama açıklamaları sesli okunur.</small></span></label></div>
   <div class="setRow"><label class="check"><input type="checkbox" id="setSnd"><span>Oyun sesleri</span></label></div>
+  <div class="setRow"><label for="setBackup">Kaydı yedekle / başka cihaza taşı</label>
+    <textarea id="setBackup" spellcheck="false" style="min-height:60px;font-size:13px" placeholder="Başka cihazdan aldığınız yedek kodunu buraya yapıştırın."></textarea>
+    <div class="sheetBtns" style="justify-content:flex-start;margin-top:6px"><button class="btn ghost small" id="bkOut">📋 Yedek kodu oluştur</button><button class="btn ghost small" id="bkIn">📥 Koddan yükle</button></div>
+    <small id="bkNote">Kod; yıldızları, kıyafetleri, rozetleri ve ayarları içerir. Tablet ile bilgisayar arasında taşımak ya da saklamak için kullanın.</small></div>
   <div class="sheetBtns"><button class="btn pink" id="setOk">Tamam</button><button class="btn ghost small" id="setReset">Her şeyi sıfırla</button></div>
 </div></div>
 
@@ -571,12 +614,14 @@ const HIZ = { rahat: { per: 7, base: 8, hint: 2000 }, normal: { per: 4.5, base: 
 /* ---------------- KAYIT ---------------- */
 const KEY = 'lilaOkuYaz.v1';
 const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
-const RKEYS = ['wall', 'view', 'bed', 'rug', 'lamp', 'toy', 'art', 'plant'];
+const ODA8 = ['wall', 'view', 'bed', 'rug', 'lamp', 'toy', 'art', 'plant'];              // odanın ilk sekiz köşesi: hepsi dolunca bahçe açılır
+const BAHCE = ['sky', 'tree', 'house', 'play', 'fence', 'bloom', 'pond', 'friend'];
+const RKEYS = [...ODA8, 'garland', 'shelf', 'cushion', ...BAHCE];
 const DEFAULTS = () => ({
   name: 'Belis', owned: { dress: [], head: [], shoes: [], hand: [], wings: [] },
   wearing: { dress: null, head: null, shoes: null, hand: null, wings: null },
   best: null, plays: 0, streak: 0, lastDay: '', recent: [],
-  coins: 0, xp: 0, pet: null, badges: [], letters: {}, custom: [],
+  coins: 0, xp: 0, pet: null, run: null, daily: null, login: { day: '', n: 0 }, fed: { day: '', n: 0 }, seen: '', log: {}, badges: [], letters: {}, custom: [],
   room: { owned: Object.fromEntries(RKEYS.map(k => [k, []])), on: Object.fromEntries(RKEYS.map(k => [k, null])) },
   stats: { reads: 0, micReads: 0, minis: 0, bestCombo: 0, dikte: 0, perfect: 0, balloon: 0, fast: 0, pics: 0 },
   settings: { letters: 5, speed: 'normal', mic: !!SRClass, sound: true, voice: true }
@@ -592,6 +637,42 @@ try {
   }
 } catch (e) { /* kayıt okunamazsa sıfırdan başla */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+/* tarayıcıdan kaydı kalıcı tutmasını iste; sekme kapanırken son durumu yaz */
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+/* Günlük kayıt (veli raporu) ve günün görevleri */
+const today = () => new Date().toLocaleDateString('sv');
+const dayAdd = (d, n) => new Date(new Date(d + 'T12:00').getTime() + n * 864e5).toLocaleDateString('sv');
+const LOG0 = () => ({ ms: 0, reads: 0, stars: 0, mist: 0, minis: 0, games: 0 });
+function logAdd(k, n = 1) { const d = today(), L = S.log[d] || (S.log[d] = LOG0()); L[k] = (L[k] || 0) + n; }
+const GOREV = {
+  durak:  { e: '🗺️', n: 2,  t: 'durak bitir' },
+  mini:   { e: '🧩', n: 3,  t: 'mini oyun kazan' },
+  oku:    { e: '📖', n: 6,  t: 'yazı oku' },
+  yildiz: { e: '⭐', n: 25, t: 'yıldız topla' },
+  seri:   { e: '🔥', n: 20, t: 'harfi art arda doğru yaz' }
+};
+function dailyInit() {
+  const d = today(); if (S.daily && S.daily.day === d) return;
+  S.daily = { day: d, tasks: shuffle(Object.keys(GOREV)).slice(0, 3).map(id => ({ id, n: 0 })), chest: false, gift: false };
+  Object.keys(S.log).sort().slice(0, -30).forEach(k => delete S.log[k]);
+}
+/* Görev ilerlemesi: biten her görev 5, üçü birden 10 yıldız daha verir */
+function task(id, n = 1, abs = false) {
+  dailyInit(); const t = S.daily.tasks.find(x => x.id === id); if (!t) return;
+  const goal = GOREV[id].n; if (t.n >= goal) return;
+  t.n = Math.min(goal, abs ? Math.max(t.n, n) : t.n + n);
+  if (t.n < goal) return;
+  S.coins += 5; S.xp += 5; setTimeout(() => { toast(`Görev tamam: ${GOREV[id].e} +5 ⭐`); sfx.badge(); }, 700);
+  if (!S.daily.chest && S.daily.tasks.every(x => x.n >= GOREV[x.id].n)) { S.daily.chest = true; S.coins += 10; S.xp += 10; setTimeout(() => { toast('🎁 Bugünün görevleri bitti: +10 ⭐'); confetti(60); }, 3700); }
+}
+/* Günün hediyesi: art arda gelinen her gün biraz daha büyür */
+function giftInfo() { dailyInit(); const L = S.login, t = today(), n = L.day === t ? L.n : L.day === dayAdd(t, -1) ? L.n + 1 : 1; return { n, stars: Math.min(3 + n * 2, 15) }; }
+function takeGift() {
+  const g = giftInfo(); if (S.daily.gift) return;
+  S.daily.gift = true; S.login = { day: today(), n: g.n }; S.coins += g.stars; S.xp += g.stars; save();
+  audio(); sfx.win(); confetti(60); toast(`🎁 ${g.n}. gün hediyesi: +${g.stars} ⭐`); checkBadges(); refreshHome();
+}
+addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
 /* ---------------- LİLA (SVG karakter) ---------------- */
 const O = 'stroke="#6b4fa0" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
@@ -634,7 +715,12 @@ const ITEMS = {
         `<path d="${DRESS}" fill="url(#${gk})" ${O}/><path d="M130 233 Q150 248 170 233" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>` },
     { id: 'd4', name: 'Çiçek Bahçesi', draw: () =>
         `<path d="${DRESS}" fill="#74dcc0" ${O}/><path d="M90 308 Q150 330 210 308" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>` +
-        flower(128, 262, 7, '#ff8fc0', '#ffd23f') + flower(172, 256, 7, '#fff', '#ff9f1c') + flower(150, 290, 8, '#ffd23f', '#ff6fae') + flower(108, 294, 6, '#fff', '#ff6fae') + flower(192, 290, 6, '#ff8fc0', '#fff') }
+        flower(128, 262, 7, '#ff8fc0', '#ffd23f') + flower(172, 256, 7, '#fff', '#ff9f1c') + flower(150, 290, 8, '#ffd23f', '#ff6fae') + flower(108, 294, 6, '#fff', '#ff6fae') + flower(192, 290, 6, '#ff8fc0', '#fff') },
+    { id: 'd5', price: 45, name: 'Denizci', draw: () =>
+        `<path d="${DRESS}" fill="#fff" ${O}/><path d="M108 252 Q150 266 192 252 M101 274 Q150 290 199 274 M94 296 Q150 314 206 296" fill="none" stroke="#3f6fd8" stroke-width="8"/><path d="${DRESS}" fill="none" ${O}/><path d="M124 228 L150 256 L176 228" fill="none" stroke="#2a3f9c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 256 l-12 14 h24Z" fill="#ff4d6d" ${O2}/>` },
+    { id: 'd6', price: 45, name: 'Çilekli', draw: () =>
+        `<path d="${DRESS}" fill="#ff4d6d" ${O}/><path d="M118 226 l10 14 l10 -10 l12 12 l12 -12 l10 10 l10 -14 Q150 240 118 226Z" fill="#4fc98a" ${O2}/>` +
+        [[124, 262], [150, 256], [176, 262], [110, 288], [137, 284], [163, 284], [190, 288], [124, 308], [150, 312], [176, 308]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="4.5" fill="#fff3b0"/>`).join('') }
   ],
   head: [
     { id: 'h1', name: 'Prenses Tacı', draw: () =>
@@ -645,7 +731,12 @@ const ITEMS = {
     { id: 'h3', name: 'Kocaman Fiyonk', draw: () =>
         `<g transform="rotate(14 198 98)"><path d="M198 98 L160 76 Q152 98 160 120Z" fill="#ff5a8a" ${O}/><path d="M198 98 L236 76 Q244 98 236 120Z" fill="#ff5a8a" ${O}/><circle cx="198" cy="98" r="10" fill="#ff9dbd" ${O}/></g>` },
     { id: 'h4', name: 'Parti Şapkası', draw: () =>
-        `<g transform="rotate(-10 150 98)"><polygon points="123,100 150,24 177,100" fill="#9d7bff" ${O}/><path d="M134 72 L166 72" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/><path d="M142 50 L158 50" stroke="#ff8fc0" stroke-width="7" stroke-linecap="round"/><circle cx="141" cy="88" r="4" fill="#fff"/><circle cx="160" cy="88" r="4" fill="#fff"/><ellipse cx="150" cy="100" rx="31" ry="7" fill="#ff8fc0" ${O}/><circle cx="150" cy="22" r="10" fill="#ffd23f" ${O}/></g>` }
+        `<g transform="rotate(-10 150 98)"><polygon points="123,100 150,24 177,100" fill="#9d7bff" ${O}/><path d="M134 72 L166 72" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/><path d="M142 50 L158 50" stroke="#ff8fc0" stroke-width="7" stroke-linecap="round"/><circle cx="141" cy="88" r="4" fill="#fff"/><circle cx="160" cy="88" r="4" fill="#fff"/><ellipse cx="150" cy="100" rx="31" ry="7" fill="#ff8fc0" ${O}/><circle cx="150" cy="22" r="10" fill="#ffd23f" ${O}/></g>` },
+    { id: 'h5', price: 35, name: 'Hasır Şapka', draw: () =>
+        `<ellipse cx="150" cy="98" rx="84" ry="17" fill="#f2cc7e" ${O}/><path d="M104 96 Q106 44 150 44 Q194 44 196 96 Q150 108 104 96Z" fill="#f7dc9a" ${O}/><path d="M105 84 Q150 96 195 84" fill="none" stroke="#ff5a8a" stroke-width="10"/>` + flower(186, 82, 7, '#fff', '#ffd23f') },
+    { id: 'h6', price: 35, name: 'Gökkuşağı Taç', draw: () =>
+        ['#ff5a6e', '#ffd23f', '#4fd18b', '#4aa8ff'].map((c, i) => `<path d="M${92 + i * 7} 116 Q150 ${50 + i * 14} ${208 - i * 7} 116" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`).join('') +
+        `<ellipse cx="92" cy="116" rx="17" ry="11" fill="#fff" ${O2}/><ellipse cx="208" cy="116" rx="17" ry="11" fill="#fff" ${O2}/>` }
   ],
   shoes: [
     { id: 's1', name: 'Kırmızı Pabuç', draw: () => [124, 176].map(cx =>
@@ -653,7 +744,11 @@ const ITEMS = {
     { id: 's2', name: 'Mor Çizme', draw: () => boot(124, '#8b5cf6', '#cdb8ff') + boot(176, '#8b5cf6', '#cdb8ff') },
     { id: 's3', name: 'Bale Pabucu', draw: () => [124, 176].map(cx =>
         `<ellipse cx="${cx}" cy="349" rx="26" ry="14" fill="#ffb7d5" ${O}/><path d="M${cx - 13} 340 L${cx + 10} 322 M${cx + 13} 340 L${cx - 10} 322" stroke="#ff6fae" stroke-width="3.5" stroke-linecap="round"/><circle cx="${cx}" cy="331" r="4" fill="#ff6fae"/>`).join('') },
-    { id: 's4', name: 'Yağmur Çizmesi', draw: () => boot(124, '#ffd23f', '#ff9f1c') + boot(176, '#ffd23f', '#ff9f1c') + `<path d="M112 336 v12 M164 336 v12" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>` }
+    { id: 's4', name: 'Yağmur Çizmesi', draw: () => boot(124, '#ffd23f', '#ff9f1c') + boot(176, '#ffd23f', '#ff9f1c') + `<path d="M112 336 v12 M164 336 v12" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>` },
+    { id: 's5', price: 35, name: 'Paten', draw: () => [124, 176].map(cx =>
+        `<path d="M${cx - 18} 322 L${cx + 18} 322 L${cx + 22} 346 Q${cx + 22} 356 ${cx + 10} 356 L${cx - 12} 356 Q${cx - 24} 356 ${cx - 22} 346Z" fill="#6ad1ff" ${O}/><rect x="${cx - 20}" y="318" width="40" height="10" rx="5" fill="#fff" ${O2}/><circle cx="${cx - 13}" cy="364" r="7" fill="#ff5a8a" ${O2}/><circle cx="${cx + 13}" cy="364" r="7" fill="#ff5a8a" ${O2}/>`).join('') },
+    { id: 's6', price: 35, name: 'Bulut Terlik', draw: () => [124, 176].map(cx =>
+        `<ellipse cx="${cx}" cy="350" rx="27" ry="14" fill="#fff" ${O}/><circle cx="${cx - 12}" cy="340" r="10" fill="#fff" ${O2}/><circle cx="${cx + 3}" cy="335" r="12" fill="#fff" ${O2}/><circle cx="${cx + 16}" cy="341" r="9" fill="#fff" ${O2}/><ellipse cx="${cx}" cy="350" rx="22" ry="9" fill="#fff"/><circle cx="${cx - 6}" cy="349" r="2.2" fill="#3d2a63"/><circle cx="${cx + 6}" cy="349" r="2.2" fill="#3d2a63"/>`).join('') }
   ],
   hand: [
     { id: 'a1', name: 'Yıldız Asa', draw: () =>
@@ -663,7 +758,11 @@ const ITEMS = {
     { id: 'a3', name: 'Minik Çanta', draw: () =>
         `<path d="M208 286 Q223 256 238 286" fill="none" stroke="#e24f90" stroke-width="5" stroke-linecap="round"/><rect x="201" y="284" width="44" height="36" rx="11" fill="#ffcf3f" ${O}/><path d="M201 296 Q223 308 245 296" fill="none" ${O2}/>` + heart(223, 304, 7, '#ff5a8a') },
     { id: 'a4', name: 'Dondurma', draw: () =>
-        `<polygon points="208,266 238,266 223,306" fill="#e9b872" ${O}/><circle cx="223" cy="254" r="17" fill="#ff9ecd" ${O}/><circle cx="223" cy="233" r="13" fill="#a8f0dc" ${O}/><circle cx="223" cy="218" r="5.5" fill="#ff4d6d" ${O2}/>` }
+        `<polygon points="208,266 238,266 223,306" fill="#e9b872" ${O}/><circle cx="223" cy="254" r="17" fill="#ff9ecd" ${O}/><circle cx="223" cy="233" r="13" fill="#a8f0dc" ${O}/><circle cx="223" cy="218" r="5.5" fill="#ff4d6d" ${O2}/>` },
+    { id: 'a5', price: 35, name: 'Uçurtma', draw: () =>
+        `<path d="M220 290 Q230 240 252 196" fill="none" stroke="#6b4fa0" stroke-width="2.5" stroke-linecap="round"/><path d="M256 110 L290 152 L256 204 L222 152Z" fill="#ff9f1c" ${O}/><path d="M256 110 V204 M222 152 H290" ${O2}/><path d="M256 110 L290 152 L256 152Z" fill="#ffd23f"/><path d="M256 204 q-10 12 0 22 q10 10 0 22" fill="none" stroke="#ff5a8a" stroke-width="4" stroke-linecap="round"/>` },
+    { id: 'a6', price: 35, name: 'Masal Kitabı', draw: () =>
+        `<rect x="198" y="270" width="52" height="46" rx="6" fill="#4aa8ff" ${O}/><rect x="204" y="270" width="6" height="46" fill="#2f7fd6"/><rect x="216" y="278" width="28" height="30" rx="4" fill="#fff"/>` + star(230, 293, 9, '#ffd23f') + star(262, 258, 5, '#fff3b0') + star(190, 256, 4, '#ffd23f') }
   ],
   wings: [
     { id: 'w1', name: 'Kelebek Kanadı', draw: () => mirror(
@@ -673,7 +772,12 @@ const ITEMS = {
     { id: 'w3', name: 'Melek Kanadı', draw: () => mirror(
         `<ellipse cx="70" cy="222" rx="56" ry="21" transform="rotate(-32 70 222)" fill="#fff" ${O2}/><ellipse cx="72" cy="252" rx="50" ry="19" transform="rotate(-12 72 252)" fill="#fff" ${O2}/><ellipse cx="82" cy="278" rx="40" ry="16" transform="rotate(10 82 278)" fill="#fff" ${O2}/>`) },
     { id: 'w4', name: 'Yıldız Pelerin', draw: () =>
-        `<path d="M118 224 Q46 288 58 358 Q150 384 242 358 Q254 288 182 224Z" fill="#5a3dc2" ${O}/>` + star(78, 332, 8, '#ffd23f') + star(222, 332, 8, '#ffd23f') + star(72, 292, 5, '#fff3b0') + star(228, 292, 5, '#fff3b0') }
+        `<path d="M118 224 Q46 288 58 358 Q150 384 242 358 Q254 288 182 224Z" fill="#5a3dc2" ${O}/>` + star(78, 332, 8, '#ffd23f') + star(222, 332, 8, '#ffd23f') + star(72, 292, 5, '#fff3b0') + star(228, 292, 5, '#fff3b0') },
+    { id: 'w5', price: 55, name: 'Gökkuşağı Kanat', draw: () => mirror(
+        [['#ff5a6e', 60, 44], ['#ffd23f', 46, 33], ['#4fd18b', 32, 22], ['#4aa8ff', 18, 12]].map(([c, rx, ry], i) => `<ellipse cx="${74 + i * 9}" cy="${236 + i * 5}" rx="${rx}" ry="${ry}" transform="rotate(-28 ${74 + i * 9} ${236 + i * 5})" fill="${c}" ${i ? '' : O}/>`).join('') +
+        `<ellipse cx="88" cy="300" rx="34" ry="24" transform="rotate(22 88 300)" fill="#9d7bff" ${O}/>`) },
+    { id: 'w6', price: 55, name: 'Ejderha Kanadı', draw: () => mirror(
+        `<path d="M118 232 Q70 150 22 176 Q46 192 40 222 Q62 222 62 252 Q84 250 88 280 Q108 270 118 292Z" fill="#4fc98a" ${O}/><path d="M118 236 Q78 190 30 180 M116 244 Q84 226 46 222 M116 256 Q94 250 66 254" fill="none" stroke="#2f9e6a" stroke-width="3" stroke-linecap="round"/>`) }
   ]
 };
 const itemOf = (cat, id) => ITEMS[cat].find(x => x.id === id);
@@ -743,54 +847,169 @@ const RCATS = [
   { id: 'lamp',  name: 'Lamba',   icon: '💡', box: '212 130 280 270' },
   { id: 'toy',   name: 'Oyuncak', icon: '🧸', box: '620 362 170 130' },
   { id: 'art',   name: 'Tablo',   icon: '🖼️', box: '70 30 200 150' },
-  { id: 'plant', name: 'Çiçek',   icon: '🪴', box: '668 232 170 132' }
+  { id: 'plant', name: 'Çiçek',   icon: '🪴', box: '668 232 170 132' },
+  { id: 'garland', name: 'Süs',   icon: '🎏', box: '0 0 500 100' },
+  { id: 'shelf', name: 'Raf',     icon: '📚', box: '690 70 130 150' },
+  { id: 'cushion', name: 'Minder', icon: '🐾', box: '540 420 150 80' }
 ];
+const GCATS = [
+  { id: 'sky',    name: 'Gökyüzü',  icon: '🌤️', box: '0 0 800 340' },
+  { id: 'tree',   name: 'Ağaç',     icon: '🌳', box: '10 60 270 330' },
+  { id: 'house',  name: 'Oyun Evi', icon: '🏠', box: '540 150 250 220' },
+  { id: 'play',   name: 'Oyuncak',  icon: '🛝', box: '215 225 190 190' },
+  { id: 'fence',  name: 'Çit',      icon: '🪵', box: '0 250 420 110' },
+  { id: 'bloom',  name: 'Çiçekler', icon: '🌷', box: '225 415 190 85' },
+  { id: 'pond',   name: 'Su',       icon: '💧', box: '20 380 240 120' },
+  { id: 'friend', name: 'Arkadaş',  icon: '🐰', box: '655 370 140 125' }
+];
+const YERLER = {
+  oda:   { ad: 'Odası',  e: '🛋️', cats: RCATS, inner: (on, l) => roomInner(on, l) },
+  bahce: { ad: 'Bahçesi', e: '🌳', cats: GCATS, inner: (on, l) => gardenInner(on, l) }
+};
 const wallFill = (fill, mark) => { let s = `<rect width="800" height="350" fill="${fill}"/>`; for (let y = 38, r = 0; y < 330; y += 80, r++) for (let x = 40 + (r % 2) * 55; x < 800; x += 110) s += mark(x, y); return s; };
 const bed = (head, blanket, deco) => `<rect x="44" y="246" width="34" height="172" rx="14" fill="${head}" ${O}/><rect x="318" y="328" width="22" height="90" rx="10" fill="${head}" ${O}/><rect x="70" y="338" width="258" height="62" rx="12" fill="#fff" ${O}/><ellipse cx="120" cy="336" rx="40" ry="17" fill="#fff" ${O}/><path d="M164 330 H328 V400 H164 Q152 365 164 330Z" fill="${blanket}" ${O}/>${deco}<rect x="56" y="400" width="14" height="24" rx="4" fill="#b98a5a"/><rect x="316" y="400" width="14" height="24" rx="4" fill="#b98a5a"/>`;
 const rug = (fill, deco) => `<ellipse cx="480" cy="446" rx="142" ry="40" fill="${fill}" ${O}/>${deco}`;
 const lampBase = `<rect x="349" y="208" width="6" height="172" fill="#b9a8d8"/><ellipse cx="352" cy="382" rx="26" ry="8" fill="#b9a8d8" ${O2}/>`;
 const frame = inner => `<rect x="112" y="58" width="116" height="96" rx="8" fill="#fff" stroke="#c9a36a" stroke-width="8"/>${inner}`;
 const pot = `<path d="M730 318 H774 L768 352 H736Z" fill="#e58b5a" ${O2}/><rect x="726" y="310" width="52" height="12" rx="5" fill="#f0a377" ${O2}/>`;
+const RENK = ['#ff5a6e', '#ff9f1c', '#ffd23f', '#4fd18b', '#4aa8ff', '#9d7bff'];
+const zincir = mark => { let s = `<path d="M20 10 Q255 40 490 10" fill="none" stroke="#8a7bb0" stroke-width="3" stroke-linecap="round"/>`; for (let i = 0; i < 9; i++) { const t = (i + .5) / 9; s += mark(Math.round(20 + 470 * t), Math.round(10 + 2 * t * (1 - t) * 30), i); } return s; };
+const raf = inner => `${inner}<rect x="712" y="176" width="82" height="10" rx="4" fill="#c9a36a" ${O2}/><path d="M724 186 V198 M782 186 V198" stroke="#a9814d" stroke-width="5" stroke-linecap="round"/>`;
+const bulut = (x, y, s = 1, fill = '#fff') => `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}"><ellipse cx="0" cy="8" rx="52" ry="16"/><circle cx="-20" cy="-4" r="20"/><circle cx="8" cy="-12" r="26"/><circle cx="32" cy="0" r="17"/></g>`;
+const agac = (fill, deco) => `<path d="M126 382 V262 Q140 250 154 262 V382Z" fill="#a36a3d" ${O}/><circle cx="92" cy="226" r="50" fill="${fill}" ${O}/><circle cx="188" cy="226" r="50" fill="${fill}" ${O}/><circle cx="140" cy="178" r="68" fill="${fill}" ${O}/><circle cx="140" cy="228" r="46" fill="${fill}"/>${deco}`;
+const cit = renk => { let s = `<path d="M0 312 H800 M0 334 H800" stroke="#d8c9b2" stroke-width="7"/>`; for (let x = 6, i = 0; x < 800; x += 31, i++) s += `<path d="M${x} 348 V302 L${x + 9} 290 L${x + 18} 302 V348Z" fill="${renk(i)}" ${O2}/>`; return s; };
+const cicekler = mark => { let s = ''; [[246, 462], [276, 444], [306, 466], [336, 446], [366, 464], [394, 448]].forEach(([x, y], i) => { s += `<path d="M${x} ${y} V${y + 26}" stroke="#3fae78" stroke-width="4" stroke-linecap="round"/><ellipse cx="${x + 7}" cy="${y + 18}" rx="8" ry="4" transform="rotate(-25 ${x + 7} ${y + 18})" fill="#4fc98a"/>` + mark(x, y, i); }); return s; };
+const kelebek = (x, y, c, rot = 0) => `<g transform="rotate(${rot} ${x} ${y})"><ellipse cx="${x - 9}" cy="${y - 5}" rx="10" ry="12" fill="${c}" ${O2}/><ellipse cx="${x + 9}" cy="${y - 5}" rx="10" ry="12" fill="${c}" ${O2}/><ellipse cx="${x - 7}" cy="${y + 8}" rx="7" ry="8" fill="${c}" ${O2}/><ellipse cx="${x + 7}" cy="${y + 8}" rx="7" ry="8" fill="${c}" ${O2}/><circle cx="${x - 9}" cy="${y - 5}" r="3.5" fill="#fff"/><circle cx="${x + 9}" cy="${y - 5}" r="3.5" fill="#fff"/><path d="M${x} ${y - 12} V${y + 12}" stroke="#6b4fa0" stroke-width="4" stroke-linecap="round"/></g>`;
 const ROOM = {
   bed: [
     { id: 'bd1', name: 'Pembe Yatak', price: 40, draw: () => bed('#ff8fc0', '#ffb7d5', heart(206, 366, 9, '#fff') + heart(252, 360, 9, '#fff') + heart(298, 368, 9, '#fff')) },
     { id: 'bd2', name: 'Yıldız Yatak', price: 40, draw: () => bed('#6a48d7', '#9d7bff', star(206, 364, 10, '#ffd23f') + star(252, 358, 10, '#ffd23f') + star(298, 366, 10, '#ffd23f')) },
-    { id: 'bd3', name: 'Bulut Yatak', price: 40, draw: () => `<circle cx="50" cy="250" r="20" fill="#fff" ${O}/><circle cx="74" cy="238" r="18" fill="#fff" ${O}/>` + bed('#bfe8ff', '#8fd3ff', `<ellipse cx="220" cy="366" rx="20" ry="11" fill="#fff"/><ellipse cx="238" cy="358" rx="14" ry="10" fill="#fff"/><ellipse cx="290" cy="372" rx="16" ry="9" fill="#fff"/>`) }
+    { id: 'bd3', name: 'Bulut Yatak', price: 40, draw: () => `<circle cx="50" cy="250" r="20" fill="#fff" ${O}/><circle cx="74" cy="238" r="18" fill="#fff" ${O}/>` + bed('#bfe8ff', '#8fd3ff', `<ellipse cx="220" cy="366" rx="20" ry="11" fill="#fff"/><ellipse cx="238" cy="358" rx="14" ry="10" fill="#fff"/><ellipse cx="290" cy="372" rx="16" ry="9" fill="#fff"/>`) },
+    { id: 'bd4', name: 'Gökkuşağı Yatak', price: 55, draw: () => bed('#ff9f1c', '#fff6d8', ['#ff5a6e', '#ffd23f', '#4fd18b', '#4aa8ff'].map((c, i) => `<path d="M172 ${342 + i * 15} H322" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`).join('')) },
+    { id: 'bd5', name: 'Çilek Yatak', price: 55, draw: () => bed('#4fc98a', '#ff5a6e', [[200, 352], [246, 372], [292, 350], [222, 384], [300, 384]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="4.5" fill="#fff3b0"/>`).join('')) }
   ],
   wall: [
     { id: 'wl1', name: 'Kalpli Pembe', price: 30, draw: () => wallFill('#ffe3ef', (x, y) => heart(x, y, 8, '#ffbdd6')) },
     { id: 'wl2', name: 'Yıldızlı Mavi', price: 30, draw: () => wallFill('#d9e4ff', (x, y) => star(x, y, 9, '#fff')) },
-    { id: 'wl3', name: 'Nane Puantiye', price: 30, draw: () => wallFill('#d5f6e9', (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff"/>`) }
+    { id: 'wl3', name: 'Nane Puantiye', price: 30, draw: () => wallFill('#d5f6e9', (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff"/>`) },
+    { id: 'wl4', name: 'Bulutlu Gök', price: 40, draw: () => wallFill('#cfeaff', (x, y) => `<ellipse cx="${x}" cy="${y + 3}" rx="19" ry="8" fill="#fff"/><circle cx="${x - 5}" cy="${y - 3}" r="9" fill="#fff"/><circle cx="${x + 8}" cy="${y - 1}" r="7" fill="#fff"/>`) },
+    { id: 'wl5', name: 'Limon Çiçek', price: 40, draw: () => wallFill('#fff3c4', (x, y) => flower(x, y, 6, '#fff', '#ffb347')) },
+    { id: 'wl6', name: 'Lila Çizgili', price: 40, draw: () => { let s = `<rect width="800" height="350" fill="#efe4ff"/>`; for (let x = 20; x < 800; x += 80) s += `<rect x="${x}" width="26" height="350" fill="#dccbff"/>`; return s; } }
   ],
   view: [
     { id: 'vw1', name: 'Güneşli Gün', price: 25, draw: () => `<rect width="172" height="142" fill="#9bdcff"/><circle cx="132" cy="34" r="20" fill="#ffd23f"/><ellipse cx="46" cy="40" rx="24" ry="11" fill="#fff"/><ellipse cx="62" cy="32" rx="16" ry="10" fill="#fff"/><path d="M0 142 V112 Q46 84 104 114 Q142 96 172 112 V142Z" fill="#7ad67a"/>` },
     { id: 'vw2', name: 'Yıldızlı Gece', price: 25, draw: () => `<rect width="172" height="142" fill="#2a2466"/><circle cx="128" cy="40" r="20" fill="#fff3b0"/><circle cx="137" cy="34" r="17" fill="#2a2466"/>` + star(32, 30, 6, '#fff3b0') + star(70, 60, 4, '#fff') + star(40, 96, 5, '#fff3b0') + star(98, 22, 4, '#fff') + star(140, 104, 6, '#fff3b0') },
-    { id: 'vw3', name: 'Gökkuşağı', price: 25, draw: () => `<rect width="172" height="142" fill="#bfe8ff"/>` + ['#ff5a6e', '#ff9f1c', '#ffd23f', '#4fd18b', '#4aa8ff', '#9d7bff'].map((c, i) => `<circle cx="86" cy="142" r="${88 - i * 10}" fill="none" stroke="${c}" stroke-width="10"/>`).join('') + `<ellipse cx="26" cy="134" rx="30" ry="14" fill="#fff"/><ellipse cx="148" cy="134" rx="30" ry="14" fill="#fff"/>` }
+    { id: 'vw3', name: 'Gökkuşağı', price: 25, draw: () => `<rect width="172" height="142" fill="#bfe8ff"/>` + ['#ff5a6e', '#ff9f1c', '#ffd23f', '#4fd18b', '#4aa8ff', '#9d7bff'].map((c, i) => `<circle cx="86" cy="142" r="${88 - i * 10}" fill="none" stroke="${c}" stroke-width="10"/>`).join('') + `<ellipse cx="26" cy="134" rx="30" ry="14" fill="#fff"/><ellipse cx="148" cy="134" rx="30" ry="14" fill="#fff"/>` },
+    { id: 'vw4', name: 'Deniz', price: 35, draw: () => `<rect width="172" height="142" fill="#bfe8ff"/><circle cx="38" cy="32" r="16" fill="#ffd23f"/><rect y="86" width="172" height="56" fill="#3f9be8"/><path d="M0 100 q11 -8 22 0 t22 0 t22 0 t22 0 t22 0 t22 0 t22 0 t22 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M96 84 H140 L132 96 H104Z" fill="#c9834a"/><path d="M118 82 V40 L142 76Z" fill="#fff"/><path d="M114 82 V50 L98 78Z" fill="#ff8fc0"/>` },
+    { id: 'vw5', name: 'Karlı Dağ', price: 35, draw: () => `<rect width="172" height="142" fill="#cfe6ff"/><path d="M-10 142 L52 44 L112 142Z" fill="#8a9bd6"/><path d="M60 142 L122 62 L182 142Z" fill="#7285c9"/><path d="M52 44 L34 73 L45 68 L53 77 L62 67 L70 73Z" fill="#fff"/><path d="M122 62 L107 82 L116 78 L123 86 L131 78 L137 82Z" fill="#fff"/>` + [[24, 26], [84, 20], [150, 34], [100, 50], [20, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('') }
   ],
   rug: [
     { id: 'rg1', name: 'Kalp Halı', price: 20, draw: () => rug('#ffb7d5', `<ellipse cx="480" cy="446" rx="118" ry="29" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/>` + heart(480, 446, 15, '#ff5a8a')) },
     { id: 'rg2', name: 'Gökkuşağı Halı', price: 20, draw: () => rug('#ff5a6e', ['#ff9f1c', '#ffd23f', '#4fd18b', '#4aa8ff', '#9d7bff'].map((c, i) => `<ellipse cx="480" cy="446" rx="${118 - i * 24}" ry="${33 - i * 6.5}" fill="${c}"/>`).join('')) },
-    { id: 'rg3', name: 'Yıldız Halı', price: 20, draw: () => rug('#7b5be0', star(480, 446, 22, '#ffd23f') + star(410, 446, 9, '#fff3b0') + star(550, 446, 9, '#fff3b0')) }
+    { id: 'rg3', name: 'Yıldız Halı', price: 20, draw: () => rug('#7b5be0', star(480, 446, 22, '#ffd23f') + star(410, 446, 9, '#fff3b0') + star(550, 446, 9, '#fff3b0')) },
+    { id: 'rg4', name: 'Çiçek Halı', price: 30, draw: () => rug('#a8f0dc', flower(480, 446, 13, '#ff8fc0', '#ffd23f') + flower(404, 446, 8, '#fff', '#ff9f1c') + flower(556, 446, 8, '#fff', '#ff9f1c')) },
+    { id: 'rg5', name: 'Bulut Halı', price: 30, draw: () => rug('#8fd3ff', `<ellipse cx="480" cy="452" rx="70" ry="17" fill="#fff"/><circle cx="452" cy="440" r="19" fill="#fff"/><circle cx="486" cy="432" r="24" fill="#fff"/><circle cx="518" cy="442" r="17" fill="#fff"/>`) }
   ],
   lamp: [
     { id: 'lm1', name: 'Yıldız Lamba', price: 20, draw: () => `<circle cx="352" cy="186" r="56" fill="#ffe88a" opacity=".3"/>${lampBase}<path d="M322 212 L335 158 H369 L382 212Z" fill="#ffd97a" ${O}/>` + star(352, 188, 13, '#fff') },
-    { id: 'lm2', name: 'Ay Lamba', price: 20, draw: () => `<circle cx="352" cy="180" r="56" fill="#ffe88a" opacity=".3"/>${lampBase}<path d="M364 150 A31 31 0 1 0 364 210 A23 23 0 1 1 364 150Z" fill="#ffe88a" ${O}/>` }
+    { id: 'lm2', name: 'Ay Lamba', price: 20, draw: () => `<circle cx="352" cy="180" r="56" fill="#ffe88a" opacity=".3"/>${lampBase}<path d="M364 150 A31 31 0 1 0 364 210 A23 23 0 1 1 364 150Z" fill="#ffe88a" ${O}/>` },
+    { id: 'lm3', name: 'Mantar Lamba', price: 30, draw: () => `<circle cx="352" cy="186" r="56" fill="#ffe88a" opacity=".3"/>${lampBase}<path d="M306 212 Q310 150 352 148 Q394 150 398 212Z" fill="#ff5a6e" ${O}/><circle cx="334" cy="184" r="8" fill="#fff"/><circle cx="366" cy="172" r="7" fill="#fff"/><circle cx="378" cy="198" r="5" fill="#fff"/><circle cx="350" cy="200" r="4" fill="#fff"/>` },
+    { id: 'lm4', name: 'Kalp Lamba', price: 30, draw: () => `<circle cx="352" cy="184" r="56" fill="#ffc2dd" opacity=".4"/>${lampBase}` + heart(352, 182, 30, '#ff8fc0', O) + heart(352, 180, 11, '#fff') }
   ],
   toy: [
     { id: 'ty1', name: 'Ayıcık', price: 15, draw: () => `<circle cx="690" cy="392" r="8" fill="#b97a4b" ${O2}/><circle cx="722" cy="392" r="8" fill="#b97a4b" ${O2}/><ellipse cx="706" cy="446" rx="25" ry="26" fill="#c98a5b" ${O2}/><circle cx="706" cy="408" r="19" fill="#c98a5b" ${O2}/><ellipse cx="706" cy="450" rx="13" ry="15" fill="#f3d3b0"/><ellipse cx="706" cy="414" rx="8" ry="6" fill="#f3d3b0"/><circle cx="699" cy="404" r="2.4" fill="#3d2a63"/><circle cx="713" cy="404" r="2.4" fill="#3d2a63"/><circle cx="706" cy="412" r="2.4" fill="#3d2a63"/>` },
     { id: 'ty2', name: 'Renkli Top', price: 15, draw: () => `<circle cx="706" cy="444" r="29" fill="#ff5a6e" ${O}/><path d="M680 432 Q706 446 732 432" fill="none" stroke="#fff" stroke-width="6"/><path d="M682 458 Q706 444 730 458" fill="none" stroke="#ffd23f" stroke-width="6"/>` + star(706, 444, 8, '#fff') },
-    { id: 'ty3', name: 'Harf Küpleri', price: 15, draw: () => [[668, 436, '#ff8fc0', 'A'], [708, 436, '#6ad1ff', 'B'], [688, 398, '#ffd23f', 'C']].map(([x, y, c, t]) => `<rect x="${x}" y="${y}" width="38" height="38" rx="7" fill="${c}" ${O2}/><text x="${x + 19}" y="${y + 28}" text-anchor="middle" font-family="Comic Sans MS,Segoe UI,sans-serif" font-weight="700" font-size="24" fill="#fff">${t}</text>`).join('') }
+    { id: 'ty3', name: 'Harf Küpleri', price: 15, draw: () => [[668, 436, '#ff8fc0', 'A'], [708, 436, '#6ad1ff', 'B'], [688, 398, '#ffd23f', 'C']].map(([x, y, c, t]) => `<rect x="${x}" y="${y}" width="38" height="38" rx="7" fill="${c}" ${O2}/><text x="${x + 19}" y="${y + 28}" text-anchor="middle" font-family="Comic Sans MS,Segoe UI,sans-serif" font-weight="700" font-size="24" fill="#fff">${t}</text>`).join('') },
+    { id: 'ty4', name: 'Roket', price: 25, draw: () => `<path d="M684 452 L668 476 H690Z M728 452 L744 476 H722Z" fill="#ff5a6e" ${O2}/><path d="M706 380 Q734 414 728 468 H684 Q678 414 706 380Z" fill="#fff" ${O}/><path d="M706 380 Q720 396 724 412 H688 Q692 396 706 380Z" fill="#ff5a6e" ${O2}/><circle cx="706" cy="436" r="10" fill="#6ad1ff" ${O2}/><path d="M694 470 L706 492 L718 470Z" fill="#ffd23f"/>` },
+    { id: 'ty5', name: 'Oyuncak Tren', price: 25, draw: () => `<rect x="664" y="432" width="52" height="34" rx="6" fill="#4aa8ff" ${O2}/><rect x="716" y="414" width="34" height="52" rx="6" fill="#ff5a6e" ${O2}/><rect x="724" y="424" width="18" height="16" rx="3" fill="#d6f1ff" ${O2}/><rect x="674" y="414" width="12" height="20" rx="3" fill="#ffd23f" ${O2}/><circle cx="680" cy="404" r="6" fill="#fff" opacity=".9"/><circle cx="690" cy="394" r="4" fill="#fff" opacity=".8"/>` + [680, 706, 734].map(x => `<circle cx="${x}" cy="468" r="9" fill="#ffd23f" ${O2}/>`).join('') }
   ],
   art: [
     { id: 'ar1', name: 'Kalp Tablo', price: 15, draw: () => frame(heart(170, 106, 24, '#ff6fae')) },
     { id: 'ar2', name: 'Gökkuşağı Tablo', price: 15, draw: () => frame(['#ff5a6e', '#ffd23f', '#4fd18b', '#4aa8ff'].map((c, i) => `<path d="M${134 + i * 8} 136 A${36 - i * 8} ${36 - i * 8} 0 0 1 ${206 - i * 8} 136" fill="none" stroke="${c}" stroke-width="8"/>`).join('')) },
-    { id: 'ar3', name: 'Yıldız Tablo', price: 15, draw: () => frame(`<rect x="118" y="64" width="104" height="84" fill="#2a2466"/>` + star(170, 106, 26, '#ffd23f')) }
+    { id: 'ar3', name: 'Yıldız Tablo', price: 15, draw: () => frame(`<rect x="118" y="64" width="104" height="84" fill="#2a2466"/>` + star(170, 106, 26, '#ffd23f')) },
+    { id: 'ar4', name: 'Çiçek Tablo', price: 20, draw: () => frame(`<rect x="118" y="64" width="104" height="84" fill="#d5f6e9"/>` + flower(170, 104, 15, '#ff8fc0', '#ffd23f')) },
+    { id: 'ar5', name: 'ABC Tablo', price: 20, draw: () => frame(`<rect x="118" y="64" width="104" height="84" fill="#fff6d8"/>` + [['A', 140, '#ff5a8a'], ['B', 170, '#4aa8ff'], ['C', 200, '#4fd18b']].map(([t, x, c]) => `<text x="${x}" y="120" text-anchor="middle" font-family="Comic Sans MS,Segoe UI,sans-serif" font-weight="700" font-size="34" fill="${c}">${t}</text>`).join('')) }
   ],
   plant: [
     { id: 'pl1', name: 'Saksı Çiçeği', price: 15, draw: () => `<path d="M752 312 V276" stroke="#4fc98a" stroke-width="6" stroke-linecap="round"/><ellipse cx="740" cy="298" rx="12" ry="6" transform="rotate(25 740 298)" fill="#4fc98a"/><ellipse cx="764" cy="292" rx="12" ry="6" transform="rotate(-25 764 292)" fill="#4fc98a"/>` + flower(752, 264, 12, '#ff6fae', '#ffd23f') + pot },
-    { id: 'pl2', name: 'Kaktüs', price: 15, draw: () => `<rect x="741" y="252" width="22" height="64" rx="11" fill="#5cc98b" ${O2}/><path d="M741 292 H730 V274 M763 284 H774 V268" fill="none" stroke="#5cc98b" stroke-width="10" stroke-linecap="round"/>` + flower(752, 250, 6, '#ff8fc0', '#ffd23f') + pot }
+    { id: 'pl2', name: 'Kaktüs', price: 15, draw: () => `<rect x="741" y="252" width="22" height="64" rx="11" fill="#5cc98b" ${O2}/><path d="M741 292 H730 V274 M763 284 H774 V268" fill="none" stroke="#5cc98b" stroke-width="10" stroke-linecap="round"/>` + flower(752, 250, 6, '#ff8fc0', '#ffd23f') + pot },
+    { id: 'pl3', name: 'Ayçiçeği', price: 20, draw: () => `<path d="M752 312 V262" stroke="#4fc98a" stroke-width="6" stroke-linecap="round"/><ellipse cx="738" cy="296" rx="13" ry="6" transform="rotate(25 738 296)" fill="#4fc98a"/>` + flower(752, 252, 13, '#ffd23f', '#8a5a2b') + pot },
+    { id: 'pl4', name: 'Lale', price: 20, draw: () => [[740, '#ff5a8a'], [752, '#ffd23f'], [764, '#b89bff']].map(([x, c], i) => `<path d="M${x} 312 V${272 - (i === 1 ? 12 : 0)}" stroke="#4fc98a" stroke-width="5" stroke-linecap="round"/><path d="M${x - 8} ${258 - (i === 1 ? 12 : 0)} q4 6 8 0 q4 6 8 0 v10 q-8 12 -16 0Z" fill="${c}" ${O2}/>`).join('') + pot }
+  ],
+  garland: [
+    { id: 'gr1', name: 'Bayrak Süsü', price: 30, draw: () => zincir((x, y, i) => `<polygon points="${x - 15},${y} ${x + 15},${y} ${x},${y + 24}" fill="${RENK[i % 6]}" ${O2}/>`) },
+    { id: 'gr2', name: 'Işık Zinciri', price: 30, draw: () => zincir((x, y, i) => `<circle cx="${x}" cy="${y + 12}" r="16" fill="${RENK[i % 6]}" opacity=".25"/><rect x="${x - 3}" y="${y}" width="6" height="6" fill="#8a7bb0"/><ellipse cx="${x}" cy="${y + 13}" rx="7" ry="9" fill="${RENK[i % 6]}" ${O2}/>`) },
+    { id: 'gr3', name: 'Yıldız Zinciri', price: 30, draw: () => zincir((x, y, i) => `<path d="M${x} ${y} v${8 + (i % 2) * 8}" stroke="#b9a8d8" stroke-width="2"/>` + star(x, y + 17 + (i % 2) * 8, 10, i % 2 ? '#fff3b0' : '#ffd23f', O2)) },
+    { id: 'gr4', name: 'Kalp Zinciri', price: 30, draw: () => zincir((x, y, i) => heart(x, y + 14, 11, i % 2 ? '#ff8fc0' : '#ff5a8a', O2)) }
+  ],
+  shelf: [
+    { id: 'sh1', name: 'Kitap Rafı', price: 35, draw: () => raf([[720, 44, '#ff5a8a'], [733, 54, '#4aa8ff'], [746, 40, '#ffd23f'], [759, 50, '#4fd18b'], [772, 46, '#9d7bff']].map(([x, h, c]) => `<rect x="${x}" y="${176 - h}" width="12" height="${h}" rx="2" fill="${c}" ${O2}/>`).join('')) },
+    { id: 'sh2', name: 'Kupa Rafı', price: 35, draw: () => raf(`<path d="M734 130 H770 Q770 158 752 160 Q734 158 734 130Z" fill="#ffd23f" ${O2}/><path d="M734 136 Q722 138 726 148 Q730 154 738 150 M770 136 Q782 138 778 148 Q774 154 766 150" fill="none" ${O2}/><rect x="748" y="160" width="8" height="9" fill="#ffd23f" ${O2}/><rect x="740" y="168" width="24" height="8" rx="3" fill="#c98a3b" ${O2}/>` + star(752, 143, 7, '#fff')) },
+    { id: 'sh3', name: 'Dünya Küresi', price: 35, draw: () => raf(`<circle cx="752" cy="142" r="24" fill="#6ad1ff" ${O2}/><path d="M738 130 q8 -8 16 0 q4 8 -4 12 q-10 2 -12 -12Z M756 150 q10 -6 14 4 q-6 10 -14 -4Z" fill="#5cc98b"/><path d="M752 166 V172" ${O2}/><rect x="738" y="170" width="28" height="6" rx="3" fill="#c98a3b" ${O2}/>`) }
+  ],
+  cushion: [
+    { id: 'cs1', name: 'Pembe Minder', price: 25, draw: () => `<ellipse cx="616" cy="466" rx="60" ry="18" fill="#ff8fc0" ${O}/><ellipse cx="616" cy="463" rx="42" ry="10" fill="#ffc2dd"/>` },
+    { id: 'cs2', name: 'Yıldız Minder', price: 25, draw: () => `<ellipse cx="616" cy="466" rx="60" ry="18" fill="#7b5be0" ${O}/>` + star(574, 466, 7, '#ffd23f') + star(658, 466, 7, '#ffd23f') + star(616, 478, 5, '#fff3b0') },
+    { id: 'cs3', name: 'Sepet Yatak', price: 30, draw: () => `<ellipse cx="616" cy="468" rx="62" ry="20" fill="#c98a5b" ${O}/><ellipse cx="616" cy="462" rx="50" ry="13" fill="#fff6d8" ${O2}/><path d="M560 474 q8 8 16 0 M584 482 q8 8 16 0 M632 482 q8 8 16 0 M656 474 q8 8 16 0" fill="none" stroke="#a36a3d" stroke-width="3" stroke-linecap="round"/>` }
+  ],
+
+  /* ---- bahçe ---- */
+  sky: [
+    { id: 'sk1', name: 'Güneşli Gün', price: 35, draw: () => `<rect width="800" height="340" fill="#8fd3ff"/><circle cx="680" cy="76" r="62" fill="#ffe88a" opacity=".45"/><circle cx="680" cy="76" r="40" fill="#ffd23f"/>` + bulut(150, 80, 1.2) + bulut(420, 50, .9) + bulut(300, 150, .7) },
+    { id: 'sk2', name: 'Gün Batımı', price: 35, draw: () => `<rect width="800" height="340" fill="#ff9a8b"/><rect width="800" height="120" fill="#b98be0"/><rect y="120" width="800" height="90" fill="#ff8fa8"/><rect y="270" width="800" height="70" fill="#ffc98a"/><circle cx="400" cy="300" r="70" fill="#ffe88a"/>` + bulut(160, 90, 1, '#ffd6ea') + bulut(620, 130, .9, '#ffd6ea') },
+    { id: 'sk3', name: 'Yıldızlı Gece', price: 35, draw: () => `<rect width="800" height="340" fill="#2a2466"/><circle cx="660" cy="80" r="40" fill="#fff3b0"/><circle cx="678" cy="68" r="34" fill="#2a2466"/>` + [[60, 50, 8], [150, 120, 5], [240, 40, 6], [330, 100, 9], [430, 50, 5], [520, 130, 7], [560, 36, 5], [740, 160, 6], [90, 190, 5], [460, 200, 4]].map(([x, y, r], i) => star(x, y, r, i % 2 ? '#fff' : '#fff3b0')).join('') },
+    { id: 'sk4', name: 'Gökkuşağı', price: 45, draw: () => `<rect width="800" height="340" fill="#bfe8ff"/>` + ['#ff5a6e', '#ff9f1c', '#ffd23f', '#4fd18b', '#4aa8ff', '#9d7bff'].map((c, i) => `<circle cx="400" cy="350" r="${310 - i * 16}" fill="none" stroke="${c}" stroke-width="16"/>`).join('') + bulut(90, 300, 1.3) + bulut(700, 300, 1.3) }
+  ],
+  tree: [
+    { id: 'tr1', name: 'Elma Ağacı', price: 45, draw: () => agac('#5cc98b', [[100, 200], [150, 160], [185, 215], [130, 235], [80, 240]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#ff4d6d" ${O2}/>`).join('')) },
+    { id: 'tr2', name: 'Kiraz Çiçeği', price: 45, draw: () => agac('#ffb7d5', [[100, 200], [150, 160], [185, 215], [130, 235], [80, 240], [170, 180], [112, 160]].map(([x, y]) => flower(x, y, 5, '#fff', '#ff6fae')).join('')) },
+    { id: 'tr3', name: 'Çam Ağacı', price: 45, draw: () => `<rect x="128" y="320" width="24" height="62" rx="6" fill="#a36a3d" ${O}/>` + [[250, 86], [190, 72], [130, 56]].map(([y, w]) => `<path d="M140 ${y - 90} L${140 + w} ${y + 80} H${140 - w}Z" fill="#3fae78" ${O}/>`).join('') + star(140, 44, 13, '#ffd23f', O2) },
+    { id: 'tr4', name: 'Portakal Ağacı', price: 45, draw: () => agac('#7ad67a', [[96, 206], [152, 166], [188, 218], [128, 238], [170, 190]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#ff9f1c" ${O2}/>`).join('')) }
+  ],
+  house: [
+    { id: 'hs1', name: 'Oyun Evi', price: 60, draw: () => `<rect x="590" y="252" width="150" height="114" fill="#ffe3a3" ${O}/><path d="M572 258 L665 178 L758 258Z" fill="#ff6f6f" ${O}/><rect x="646" y="298" width="38" height="68" rx="6" fill="#9d7bff" ${O}/><circle cx="676" cy="334" r="3" fill="#ffd23f"/><rect x="602" y="280" width="32" height="30" rx="4" fill="#d6f1ff" ${O2}/><rect x="696" y="280" width="32" height="30" rx="4" fill="#d6f1ff" ${O2}/>` + heart(665, 228, 9, '#fff') },
+    { id: 'hs2', name: 'Kamp Çadırı', price: 60, draw: () => `<path d="M665 190 V168" ${O2}/><path d="M665 168 L690 176 L665 184Z" fill="#ff5a8a" ${O2}/><path d="M568 366 L665 190 L762 366Z" fill="#9d7bff" ${O}/><path d="M632 366 L665 262 L698 366Z" fill="#4a3a8c" ${O}/><path d="M600 308 L615 280 M730 308 L715 280" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/>` },
+    { id: 'hs3', name: 'Prenses Şatosu', price: 70, draw: () => `<rect x="606" y="262" width="118" height="104" fill="#ffc2dd" ${O}/><path d="M606 262 V246 H624 V256 H642 V246 H660 V256 H678 V246 H696 V256 H706 V246 H724 V262Z" fill="#ffc2dd" ${O}/>` + [586, 744].map(x => `<rect x="${x - 20}" y="230" width="40" height="136" fill="#ffd6ea" ${O}/><path d="M${x - 26} 232 L${x} 176 L${x + 26} 232Z" fill="#9d7bff" ${O}/><rect x="${x - 7}" y="262" width="14" height="22" rx="7" fill="#6a48d7"/>`).join('') + `<path d="M646 366 V326 Q665 300 684 326 V366Z" fill="#c98a5b" ${O}/>` + star(665, 284, 8, '#ffd23f') },
+    { id: 'hs4', name: 'Ağaç Ev', price: 70, draw: () => `<rect x="652" y="300" width="26" height="66" rx="5" fill="#a36a3d" ${O}/><path d="M700 366 L712 290" ${O}/><path d="M696 346 H714 M698 326 H716 M702 306 H718" ${O2}/><rect x="596" y="282" width="138" height="12" rx="5" fill="#c98a5b" ${O}/><rect x="614" y="214" width="102" height="70" fill="#ffd97a" ${O}/><path d="M600 220 L665 166 L730 220Z" fill="#4fc98a" ${O}/><circle cx="665" cy="248" r="15" fill="#d6f1ff" ${O2}/>` }
+  ],
+  play: [
+    { id: 'py1', name: 'Salıncak', price: 50, draw: () => `<path d="M240 406 L262 250 L284 406 M346 406 L368 250 L390 406" fill="none" stroke="#ff8fc0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 250 H380" stroke="#ff5a8a" stroke-width="10" stroke-linecap="round"/><path d="M296 252 V356 M334 252 V356" stroke="#8a7bb0" stroke-width="3"/><rect x="286" y="354" width="58" height="12" rx="5" fill="#ffd23f" ${O2}/>` },
+    { id: 'py2', name: 'Kaydırak', price: 50, draw: () => `<path d="M356 406 V262 M386 406 V262 M356 380 H386 M356 350 H386 M356 320 H386 M356 290 H386" fill="none" stroke="#4aa8ff" stroke-width="7" stroke-linecap="round"/><path d="M360 268 Q300 280 280 360 Q270 396 232 402" fill="none" stroke="#6b4fa0" stroke-width="27" stroke-linecap="round"/><path d="M360 268 Q300 280 280 360 Q270 396 232 402" fill="none" stroke="#ffd23f" stroke-width="20" stroke-linecap="round"/><rect x="346" y="250" width="50" height="14" rx="6" fill="#ff5a6e" ${O2}/>` },
+    { id: 'py3', name: 'Trambolin', price: 50, draw: () => `<path d="M252 372 V410 M378 372 V410 M300 386 V416 M330 386 V416" stroke="#8a7bb0" stroke-width="7" stroke-linecap="round"/><ellipse cx="315" cy="368" rx="78" ry="22" fill="#4aa8ff" ${O}/><ellipse cx="315" cy="366" rx="58" ry="14" fill="#3d2a63"/>` + star(315, 366, 8, '#ffd23f') },
+    { id: 'py4', name: 'Tahterevalli', price: 50, draw: () => `<path d="M295 408 L315 368 L335 408Z" fill="#ff5a6e" ${O}/><path d="M232 392 L398 344" stroke="#6b4fa0" stroke-width="15" stroke-linecap="round"/><path d="M232 392 L398 344" stroke="#4fd18b" stroke-width="9" stroke-linecap="round"/><path d="M252 386 V368 M378 350 V332" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>` }
+  ],
+  fence: [
+    { id: 'fn1', name: 'Beyaz Çit', price: 40, draw: () => cit(() => '#fff') },
+    { id: 'fn2', name: 'Renkli Çit', price: 40, draw: () => cit(i => RENK[i % 6]) },
+    { id: 'fn3', name: 'Çalı Çit', price: 40, draw: () => { let s = ''; for (let x = 20, i = 0; x < 800; x += 44, i++) s += `<circle cx="${x}" cy="${324 + (i % 2) * 4}" r="27" fill="${i % 2 ? '#4fc98a' : '#5cc98b'}" ${O2}/>` + (i % 3 ? '' : flower(x, 312, 5, '#ff8fc0', '#ffd23f')); return s; } }
+  ],
+  bloom: [
+    { id: 'bl1', name: 'Laleler', price: 30, draw: () => cicekler((x, y, i) => `<path d="M${x - 9} ${y - 8} q4.5 7 9 0 q4.5 7 9 0 v10 q-9 14 -18 0Z" fill="${['#ff5a8a', '#ffd23f', '#b89bff'][i % 3]}" ${O2}/>`) },
+    { id: 'bl2', name: 'Papatyalar', price: 30, draw: () => cicekler((x, y) => flower(x, y, 8, '#fff', '#ffd23f')) },
+    { id: 'bl3', name: 'Renkli Çiçekler', price: 30, draw: () => cicekler((x, y, i) => flower(x, y, 8, ['#ff8fc0', '#6ad1ff', '#ffd23f', '#b89bff'][i % 4], '#fff')) }
+  ],
+  pond: [
+    { id: 'pd1', name: 'Süs Havuzu', price: 45, draw: () => `<ellipse cx="140" cy="450" rx="104" ry="36" fill="#cfc6dd" ${O}/><ellipse cx="140" cy="448" rx="88" ry="27" fill="#6ad1ff"/><path d="M90 446 q10 -6 20 0 M160 458 q10 -6 20 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="186" cy="442" rx="15" ry="7" fill="#5cc98b"/>` + flower(186, 438, 4, '#ff8fc0', '#ffd23f') + `<ellipse cx="112" cy="444" rx="15" ry="10" fill="#ffd23f" ${O2}/><circle cx="126" cy="432" r="9" fill="#ffd23f" ${O2}/><path d="M134 432 l9 3 l-9 3Z" fill="#ff9f1c"/><circle cx="128" cy="430" r="1.8" fill="#3d2a63"/>` },
+    { id: 'pd2', name: 'Çeşme', price: 55, draw: () => `<ellipse cx="140" cy="458" rx="100" ry="30" fill="#cfc6dd" ${O}/><ellipse cx="140" cy="455" rx="84" ry="21" fill="#6ad1ff"/><rect x="130" y="398" width="20" height="58" fill="#cfc6dd" ${O2}/><ellipse cx="140" cy="398" rx="42" ry="11" fill="#cfc6dd" ${O}/><ellipse cx="140" cy="396" rx="32" ry="6" fill="#6ad1ff"/><path d="M140 394 V374 M140 374 Q118 370 108 392 M140 374 Q162 370 172 392" fill="none" stroke="#9bdcff" stroke-width="5" stroke-linecap="round"/>` },
+    { id: 'pd3', name: 'Kum Havuzu', price: 45, draw: () => `<ellipse cx="140" cy="452" rx="104" ry="36" fill="#c98a5b" ${O}/><ellipse cx="140" cy="449" rx="88" ry="27" fill="#ffe3a3"/><path d="M84 452 q22 -26 44 0Z" fill="#f2cc7e" ${O2}/><path d="M158 436 H196 L190 466 H164Z" fill="#ff5a8a" ${O2}/><path d="M160 438 Q177 414 194 438" fill="none" ${O2}/><path d="M212 426 L200 460" stroke="#4aa8ff" stroke-width="5" stroke-linecap="round"/><ellipse cx="198" cy="466" rx="8" ry="10" fill="#4aa8ff" ${O2}/>` }
+  ],
+  friend: [
+    { id: 'fr1', name: 'Kaplumbağa', price: 50, draw: () => `<rect x="686" y="462" width="14" height="18" rx="6" fill="#a8e6a1" ${O2}/><rect x="736" y="462" width="14" height="18" rx="6" fill="#a8e6a1" ${O2}/><circle cx="768" cy="450" r="15" fill="#a8e6a1" ${O2}/><path d="M676 470 Q680 408 720 408 Q760 408 762 470Z" fill="#5cc98b" ${O}/><circle cx="704" cy="444" r="9" fill="#3fae78"/><circle cx="732" cy="436" r="9" fill="#3fae78"/><circle cx="722" cy="458" r="7" fill="#3fae78"/><circle cx="773" cy="446" r="2.6" fill="#3d2a63"/><path d="M768 456 q5 4 10 0" fill="none" stroke="#3d2a63" stroke-width="2" stroke-linecap="round"/>` },
+    { id: 'fr2', name: 'Kirpi', price: 50, draw: () => `<path d="M678 476 L672 452 L684 456 L682 432 L696 440 L700 416 L714 430 L724 410 L734 428 L750 416 L750 436 L764 432 L758 452Z" fill="#8a5a2b" ${O2}/><path d="M690 478 Q692 440 730 440 Q766 442 784 466 Q776 480 760 478Z" fill="#f3d3b0" ${O2}/><circle cx="784" cy="466" r="4.5" fill="#3d2a63"/><circle cx="762" cy="456" r="3" fill="#3d2a63"/><ellipse cx="750" cy="466" rx="6" ry="4" fill="#ffb3cf" opacity=".8"/><ellipse cx="712" cy="480" rx="9" ry="5" fill="#f3d3b0" ${O2}/><ellipse cx="750" cy="481" rx="9" ry="5" fill="#f3d3b0" ${O2}/>` },
+    { id: 'fr3', name: 'Kelebekler', price: 40, draw: () => kelebek(700, 410, '#ff8fc0', -12) + kelebek(756, 440, '#6ad1ff', 14) + kelebek(712, 468, '#ffd23f', 6) },
+    { id: 'fr4', name: 'Kuş Yuvası', price: 50, draw: () => `<rect x="722" y="420" width="8" height="64" fill="#a36a3d" ${O2}/><rect x="696" y="384" width="60" height="44" rx="6" fill="#ffd97a" ${O}/><path d="M688 390 L726 362 L764 390Z" fill="#ff6f6f" ${O}/><circle cx="726" cy="406" r="9" fill="#6b4fa0"/><ellipse cx="776" cy="472" rx="14" ry="11" fill="#6ad1ff" ${O2}/><circle cx="766" cy="460" r="8" fill="#6ad1ff" ${O2}/><path d="M759 460 l-8 3 l8 3Z" fill="#ff9f1c"/><circle cx="764" cy="458" r="1.8" fill="#3d2a63"/><path d="M786 470 l10 -6 l-2 12Z" fill="#4aa8ff"/>` }
   ]
 };
+const bahceAcik = () => ODA8.every(k => S.room.owned[k].length > 0);
+function gardenInner(on, lila) {
+  const it = c => { const x = on[c] && ROOM[c].find(i => i.id === on[c]); return x ? x.draw() : ''; };
+  let cim = ''; for (let i = 0; i < 16; i++) { const x = 30 + i * 50 + (i % 3) * 9, y = 372 + (i * 37) % 110; cim += `<path d="M${x} ${y} l4 -11 l3 11 l4 -9 l3 9" fill="none" stroke="#5fbf62" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  return `<rect width="800" height="340" fill="#cfeaff"/>${it('sky')}
+    <path d="M0 345 V306 Q190 250 420 304 Q620 262 800 300 V345Z" fill="#a6e3a1"/>
+    <rect y="336" width="800" height="164" fill="#8fd67a"/><path d="M0 336 Q400 350 800 336" fill="none" stroke="#7cc96c" stroke-width="4"/>${cim}
+    ${it('fence')}${it('tree')}${it('house')}${it('play')}${it('pond')}${it('bloom')}
+    ${lila ? `<ellipse cx="507" cy="436" rx="70" ry="9" fill="#6fbf62" opacity=".6"/><g transform="translate(396 176) scale(.74)">${lilaInner(S.wearing, 'happy')}</g><g transform="translate(566 372)">${petInner()}</g>` : ''}${it('friend')}`;
+}
 const roomCount = () => RKEYS.reduce((n, k) => n + S.room.owned[k].length, 0);
 function roomInner(on, lila) {
   const it = c => { const x = on[c] && ROOM[c].find(i => i.id === on[c]); return x ? x.draw() : ''; };
@@ -799,10 +1018,9 @@ function roomInner(on, lila) {
     <rect y="340" width="800" height="12" fill="#fff" stroke="#e2d3c0" stroke-width="2"/>
     <svg x="524" y="64" width="172" height="142" viewBox="0 0 172 142"><rect width="172" height="142" fill="#d6f1ff"/>${it('view')}</svg>
     <rect x="520" y="60" width="180" height="150" rx="10" fill="none" stroke="#fff" stroke-width="12"/><rect x="514" y="54" width="192" height="162" rx="14" fill="none" stroke="#cdbbe6" stroke-width="2"/><path d="M610 62 V208 M522 135 H698" stroke="#fff" stroke-width="8"/><rect x="506" y="210" width="208" height="14" rx="7" fill="#fff" stroke="#cdbbe6" stroke-width="2"/>
-    ${it('art')}${it('plant')}${it('lamp')}${it('rug')}${it('bed')}${it('toy')}
+    ${it('garland')}${it('art')}${it('shelf')}${it('plant')}${it('lamp')}${it('rug')}${it('cushion')}${it('bed')}${it('toy')}
     ${lila ? `<g transform="translate(396 176) scale(.74)">${lilaInner(S.wearing, 'happy')}</g><g transform="translate(566 372)">${petInner()}</g>` : ''}`;
 }
-const roomSVG = () => `<svg class="room" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Belis'in Odası">${roomInner(S.room.on, true)}</svg>`;
 
 /* ---------------- ROZETLER ---------------- */
 const ROZET = [
@@ -825,9 +1043,12 @@ const ROZET = [
   { id: 'g3',   e: '📅', n: '3 Gün Üst Üste',   h: '3 gün art arda oyna',               t: () => S.streak >= 3 },
   { id: 'g7',   e: '🗓️', n: 'Bir Hafta!',       h: '7 gün art arda oyna',               t: () => S.streak >= 7 },
   { id: 'gd10', e: '👗', n: 'Moda Tasarımcısı', h: '10 kıyafet topla',                  t: () => ownedCount() >= 10 },
-  { id: 'gd20', e: '👑', n: 'Tüm Koleksiyon',   h: '20 kıyafetin hepsini topla',        t: () => ownedCount() >= TOTAL_ITEMS },
+  { id: 'gd20', e: '👑', n: 'Tüm Koleksiyon',   h: '20 kıyafet topla',                  t: () => ownedCount() >= 20 },
+  { id: 'gdTum', e: '💎', n: 'Moda Kraliçesi',   h: 'Bütün kıyafetleri topla',           t: () => ownedCount() >= TOTAL_ITEMS },
   { id: 'oda5', e: '🛋️', n: 'Dekoratör',        h: 'Odan için 5 eşya al',               t: () => roomCount() >= 5 },
-  { id: 'oda',  e: '🏡', n: 'Rüya Oda',         h: 'Odanın her köşesini süsle',         t: () => RKEYS.every(k => S.room.on[k]) },
+  { id: 'oda',  e: '🏡', n: 'Rüya Oda',         h: 'Odanın her köşesini süsle',         t: () => ODA8.every(k => S.room.on[k]) },
+  { id: 'bahce1', e: '🌳', n: 'Bahçıvan',       h: 'Bahçeni aç ve ilk eşyanı koy',      t: () => BAHCE.some(k => S.room.owned[k].length) },
+  { id: 'bahce', e: '🌈', n: 'Rüya Bahçe',      h: 'Bahçenin her köşesini süsle',       t: () => BAHCE.every(k => S.room.on[k]) },
   { id: 'pet1', e: '🐣', n: 'Yumurta Çatladı',  h: 'Yumurtandan arkadaşını çıkar',      t: () => !!S.pet },
   { id: 'pet3', e: '💞', n: 'En İyi Dost',      h: 'Arkadaşını kocaman büyüt',          t: () => petLevel() >= 3 }
 ];
@@ -882,6 +1103,7 @@ const VO = {
   'Evet, doğru!': 'dogru', 'İşte bu!': 'iste-bu', 'O değil. Bir daha bak!': 'degil',
   'Mini oyun! Harfleri sıraya diz.': 'mini-sirala', 'Mini oyun! Eksik harfi bul.': 'mini-eksik', 'Mini oyun! Harfleri sırayla patlat.': 'mini-balon',
   'Mini oyun! Cümleyi kur. Cümle büyük harfle başlar, nokta ile biter.': 'mini-cumle',
+  'Mini oyun! Heceleri birleştir.': 'mini-hece', 'Mini oyun! Resme uyan kelimeyi bul.': 'mini-resim', 'Mini oyun! Doğru yazılanı bul.': 'mini-dogru', 'Mini oyun! Eşleri bul.': 'mini-hafiza',
   'Harika!': 'mini-ok-1', 'Çok iyiydi!': 'mini-ok-2', 'Süper oynadın!': 'mini-ok-3',
   'Ödül zamanı!': 'odul', 'Lila için bir elbise seç.': 'sec-elbise', 'Lila için bir taç seç.': 'sec-tac', 'Lila için bir ayakkabı seç.': 'sec-ayakkabi',
   'Lila için bir eşya seç.': 'sec-esya', 'Lila için bir kanat seç.': 'sec-kanat',
@@ -973,11 +1195,28 @@ function refreshHome() {
   $('#homeLila').innerHTML = lilaSVG(S.wearing, 'happy', null, '', true);
   $('#petBar').textContent = petStatus();
   $('#nameIn').value = S.name;
+  const run = runOk() ? S.run : null;
+  $('#btnPlay').textContent = run ? `▶ Devam et · ${run.stage + 1}. durak` : '▶ Oyna';
+  $('#btnFresh').style.display = run ? '' : 'none';
   const chips = [`<span class="chip gold">⭐ ${S.coins} yıldız</span>`, `<span class="chip">🎀 Kıyafet ${ownedCount()}/${TOTAL_ITEMS}</span>`, `<span class="chip">🏅 Rozet ${S.badges.length}/${ROZET.length}</span>`];
   if (S.best) chips.push(`<span class="chip">🏆 En iyi ${S.best.score}/10 · ${fmtLong(S.best.time)}</span>`);
   if (S.streak > 1) chips.push(`<span class="chip">🔥 ${S.streak} gün üst üste</span>`);
   $('#homeChips').innerHTML = chips.join('');
+  const g = giftInfo();
+  $('#homeTasks').innerHTML = (S.daily.gift ? '' : `<button class="btn pink small" id="btnGift">🎁 Günün hediyesini aç (${g.n}. gün · +${g.stars} ⭐)</button>`) +
+    S.daily.tasks.map(t => { const G0 = GOREV[t.id], ok = t.n >= G0.n; return `<div class="task ${ok ? 'done' : ''}"><i>${ok ? '✅' : G0.e}</i><span>${G0.n} ${G0.t}</span><em>${ok ? '+5 ⭐' : t.n + '/' + G0.n}</em></div>`; }).join('');
+  const fedN = S.fed.day === today() ? S.fed.n : 0;
+  $('#petBtns').innerHTML = S.pet ? `<button class="btn ghost small" id="btnFeed" ${fedN >= 3 ? 'disabled' : ''}>🍎 Mama ver (3 ⭐)</button><button class="btn ghost small" id="btnLove">💗 Sev</button>` : '';
 }
+/* Arkadaş bakımı: mama (günde 3 kez, 3 yıldız) arkadaşı büyütür */
+function feedPet() {
+  if (!S.pet) return; audio();
+  const P = PET[S.pet]; if (S.fed.day !== today()) S.fed = { day: today(), n: 0 };
+  if (S.fed.n >= 3) return toast(`${P.e} ${P.n} doydu. Yarın yine gel!`);
+  if (S.coins < 3) { sfx.bad(); return toast('Mama için 3 yıldız lazım. Oynayarak kazan!'); }
+  S.coins -= 3; S.xp += 6; S.fed.n++; save(); sfx.buy(); toast(`${P.e} ${P.n} mamasını yedi! 😋`); checkBadges(); refreshHome();
+}
+function lovePet() { if (!S.pet) return; audio(); sfx.read(); const P = PET[S.pet]; toast(`${P.e} ${P.n} çok mutlu! 💗`); $('#homeLila').innerHTML = lilaSVG(S.wearing, 'happy', null, 'jump', true); }
 function drawSideLila(face = 'normal', jump = false) { $('#sideLila').innerHTML = lilaSVG(S.wearing, face, null, jump ? 'jump' : '', true); }
 
 /* ---------------- EKRAN KLAVYESİ ---------------- */
@@ -1020,7 +1259,7 @@ function pick(pool, n, sel, used = []) {
   const hard = base.filter(t => grupOf(t) >= Math.max(1, sel - 1));
   const weak = weakLetters().map(x => x.c), weakSet = base.filter(t => weak.some(c => low(t).includes(c)));
   while (out.length < n) {
-    const r = Math.random(), src = (r < .35 && weakSet.length ? weakSet : r < .8 ? hard : base).filter(t => !out.includes(t));
+    const r = Math.random(), src = (r < .5 && weakSet.length ? weakSet : r < .8 ? hard : base).filter(t => !out.includes(t));
     const any = src.length ? src : base.filter(t => !out.includes(t));
     if (!any.length) break;
     out.push(any[rnd(any.length)]);
@@ -1040,13 +1279,31 @@ function startGame(dikte = false) {
   audio(); quiet();
   const sel = +S.settings.letters, used = [];
   const plan = ASAMALAR.map(a => { const p = pick(a.pool, a.rounds, sel, used); used.push(...p); return p; });
-  const mw = (n, min, max) => { const w = miniWords(sel, n, min, max, used); used.push(...w); return w; };
-  const minis = [mw(1, 3, 6)[0], mw(3, 3, 7), mw(1, 3, 5)[0], pick('cumle', 1, sel, used)[0], null];
-  S.recent = plan.flat().concat(S.recent).slice(0, 60); save();
+  const kinds = [];   // her durağa, o durağa uygun mini oyunlardan biri (aynı oyunda tekrar etmeden)
+  const minis = ASAMALAR.map((a, i) => {
+    for (const k of shuffle(MINI_SET[i].filter(x => !kinds.includes(x)))) { const data = miniData(k, sel, used); if (data) { kinds.push(k); return { kind: k, data }; } }
+    return null;
+  });
+  S.recent = plan.flat().concat(S.recent).slice(0, 60);
   G = { plan, minis, dikte, stage: 0, round: 0, phase: 'idle', paused: false, active: 0, stars: 0, maxStars: 0, bonus: 0, mist: 0, mic: 0, rounds: 0, combo: 0, clockShown: -1, lv0: petLevel(), badges: [] };
   $('#stTime').textContent = '0:00'; $('#stStar').textContent = '0';
   $('#btnSound').textContent = S.settings.sound ? '🔊' : '🔇';
+  saveRun();
   show('game'); drawSideLila(); drawStages(); clearPlay(); showIntro();
+}
+/* Yarım kalan oyun: her tur, mini oyun ve ödülden sonra kaydedilir; ana sayfadan kaldığı yerden sürer */
+const RUNKEYS = ['plan', 'minis', 'dikte', 'stage', 'round', 'miniOk', 'stars', 'maxStars', 'bonus', 'mist', 'mic', 'rounds', 'active', 'lv0', 'badges'];
+function saveRun() { S.run = G ? Object.fromEntries(RUNKEYS.map(k => [k, G[k]])) : null; save(); }
+const runOk = () => { const r = S.run; return !!r && Array.isArray(r.plan) && r.plan.length === ASAMALAR.length && r.stage >= 0 && r.stage < ASAMALAR.length && r.plan.every((p, i) => Array.isArray(p) && p.length === ASAMALAR[i].rounds) && Array.isArray(r.minis) && r.minis.every(m => m === null || (typeof m === 'object' && !!m.kind)); };
+function resumeGame() {
+  if (!runOk()) return startGame(false);
+  audio(); quiet();
+  G = Object.assign(JSON.parse(JSON.stringify(S.run)), { phase: 'idle', paused: false, combo: 0, clockShown: -1 });
+  $('#stTime').textContent = fmtTime(G.active); $('#stStar').textContent = G.stars + G.bonus;
+  $('#btnSound').textContent = S.settings.sound ? '🔊' : '🔇';
+  document.body.dataset.theme = ASAMALAR[G.stage].theme;
+  show('game'); drawSideLila(); drawStages(); clearPlay();
+  if (G.round < ASAMALAR[G.stage].rounds) showIntro(); else if (G.miniOk) showReward(); else { G.phase = 'between'; startMini(); }
 }
 function clearPlay() {
   $('#target').innerHTML = ''; $('#target').className = ''; $('#instr').textContent = ''; $('#dots').innerHTML = ''; $('#secs').textContent = ''; $('#fill').style.width = '100%';
@@ -1063,7 +1320,7 @@ function drawDots() {
   $('#dots').innerHTML = Array.from({ length: a.rounds }, (_, i) => `<div class="dot ${i < G.round ? 'done' : i === G.round ? 'cur' : ''}"></div>`).join('') + (a.mini ? '<div class="dot mini" title="Mini oyun"></div>' : '');
 }
 /* Yıldız kazanımı: puana (n/max), kumbaraya ve arkadaşın büyümesine yazılır */
-function addStars(n, max = 0) { G.stars += n; G.maxStars += max; S.coins += n; S.xp += n; $('#stStar').textContent = G.stars + G.bonus; }
+function addStars(n, max = 0) { G.stars += n; G.maxStars += max; S.coins += n; S.xp += n; $('#stStar').textContent = G.stars + G.bonus; logAdd('stars', n); task('yildiz', n); save(); }
 function starPop(n, host, top) {
   if (!n) return;
   const pop = document.createElement('div'); pop.className = 'starPop'; pop.textContent = '⭐'.repeat(n);
@@ -1127,12 +1384,12 @@ function onChar(ch) {
     setCombo(G.combo + 1);
     if (G.combo > S.stats.bestCombo) S.stats.bestCombo = G.combo;
     if (G.combo % 10 === 0) {   // seri ateşi: her 10 hatasız harfte bonus yıldız
-      G.bonus++; S.coins++; S.xp++; $('#stStar').textContent = G.stars + G.bonus;
+      G.bonus++; S.coins++; S.xp++; $('#stStar').textContent = G.stars + G.bonus; logAdd('stars'); task('yildiz'); task('seri', G.combo, true);
       sfx.fire(); drawSideLila('happy', true); say(`Ateş serisi! ${G.combo} harf üst üste! 🔥`, G.dikte, 'Ateş serisi!'); checkBadges();
     }
     if (G.i >= G.chars.length) typedDone();
   } else {
-    sfx.bad(); flashKey(got, false); letterStat(exp, false); G.rMist++; G.mist++; G.wrongHere++; setCombo(0);
+    sfx.bad(); flashKey(got, false); letterStat(exp, false); logAdd('mist'); G.rMist++; G.mist++; G.wrongHere++; setCombo(0);
     if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
     if (G.wrongHere >= 2) { setHint(exp); say(exp === ' ' ? 'Boşluk tuşuna bas!' : exp === '.' ? 'Nokta tuşuna bas!' : `Sarı tuşa bak: “${exp}”`, true); }
   }
@@ -1219,7 +1476,7 @@ function listen() {
 function readDone(viaMic) {
   if (!G || G.phase !== 'read') return;
   G.phase = 'between'; stopListen(); quiet();
-  addStars(1, 1); G.rounds++; S.stats.reads++; if (viaMic) { G.mic++; S.stats.micReads++; }
+  logAdd('reads'); task('oku'); addStars(1, 1); G.rounds++; S.stats.reads++; if (viaMic) { G.mic++; S.stats.micReads++; }
   sfx.read();
   micMsg(viaMic ? '🌟 <b>Çok güzel okudun!</b>' : '👍 <b>Aferin!</b>');
   drawSideLila('happy', true); say(['Çok güzel okudun!', 'Bravo!', 'Okuman harika!', 'Aferin sana!'][rnd(4)]);
@@ -1252,35 +1509,86 @@ $('#quiz').onclick = e => {
 function nextRound() {
   if (!G || G.phase !== 'between') return;
   $('#target').classList.remove('okunuyor'); $('#play').classList.remove('reading', 'quizzing');
-  G.round++; save();
+  G.round++; saveRun();
   if (G.round >= ASAMALAR[G.stage].rounds) startMini(); else startRound();
 }
 
 /* ---- mini oyunlar: her durağın sonunda bir tane ---- */
 const clue = w => EMO[w] ? `<div class="mEmoji">${EMO[w]}</div>` : `<div class="mModel">${w}</div>`;
 const wrongTile = b => { G.mini.mist++; sfx.bad(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); };
+/* Hangi durakta hangi mini oyunlar çıkabilir; adları ve simgeleri */
+const MINI_SET = [['sirala', 'hece', 'resim'], ['eksik', 'hafiza', 'dogru'], ['balon', 'hece', 'resim'], ['cumle', 'hafiza', 'dogru'], []];
+const MINI_AD = { sirala: ['🔤', 'Harf Sırala'], eksik: ['🔍', 'Eksik Harf'], balon: ['🎈', 'Balon Patlat'], cumle: ['🧩', 'Cümle Kur'], hece: ['🧱', 'Hece Birleştir'], resim: ['🖼️', 'Resmi Bul'], hafiza: ['🃏', 'Eş Bul'], dogru: ['✅', 'Doğrusunu Bul'] };
+/* Türkçe heceleme: her hecede bir ünlü; ünlüden önceki tek ünsüz o heceye aittir (ka-lem, öğ-ret-men, sa-at) */
+function heceler(w) {
+  const V = 'aeıioöuü', cs = [...w], cut = []; let seen = false;
+  cs.forEach((c, i) => { if (!V.includes(c)) return; if (seen) cut.push(V.includes(cs[i - 1]) ? i : i - 1); seen = true; });
+  const out = []; let p = 0; cut.forEach(k => { out.push(cs.slice(p, k).join('')); p = k; }); out.push(cs.slice(p).join('')); return out;
+}
+/* Bir mini oyun için kelime/cümle seç; öğrenilen harflerle yeterli kelime yoksa null */
+function miniData(kind, sel, used) {
+  const W = (n, min, max, emo) => {
+    const f = e => HAVUZ.kelime.filter(t => grupOf(t) <= sel && (!e || EMO[t]) && t.length >= min && t.length <= max && !used.includes(t));
+    let c = shuffle(f(true)); if (!emo && c.length < n) c = c.concat(shuffle(f(false).filter(t => !c.includes(t))));
+    return c.length >= n ? c.slice(0, n) : null;
+  };
+  let d;
+  if (kind === 'sirala') d = W(1, 3, 6); else if (kind === 'balon') d = W(1, 3, 5); else if (kind === 'eksik') d = W(3, 3, 7);
+  else if (kind === 'cumle') { d = pick('cumle', 1, sel, used); if (!d.length) d = null; }
+  else if (kind === 'hece') { const c = shuffle(HAVUZ.kelime.filter(t => grupOf(t) <= sel && EMO[t] && !used.includes(t) && t.length <= 9 && heceler(t).length >= 2)); d = c.length >= 3 ? c.slice(0, 3) : null; }
+  else d = W(3, 2, 8, true);   // resim, hafiza, dogru: resimli kelime ister
+  if (!d) return null;
+  used.push(...d);
+  return kind === 'sirala' || kind === 'balon' || kind === 'cumle' ? d[0] : d;
+}
 function startMini() {
-  const kind = ASAMALAR[G.stage].mini, data = G.minis[G.stage];
-  if (!kind || !data || !data.length) return showReward();
+  const mn = G.minis[G.stage];
+  if (!mn) return showReward();
   clearPlay(); drawDots();
   document.querySelectorAll('#dots .dot').forEach(d => d.classList.add('done'));
-  G.phase = 'mini'; G.mini = { kind, mist: 0, key: null }; G.maxStars += 3;
+  G.maxStars += 3; runMini(mn.kind, mn.data);
+}
+function runMini(kind, data) {
+  G.phase = 'mini'; G.mini = { kind, mist: 0, key: null };
   $('#play').classList.add('minig'); drawSideLila();
   if (kind === 'sirala') { miniOrder([...data], '🔤 Harfleri sırala!', clue(data), false); say('Mini oyun! Harfleri sıraya diz.'); }
   else if (kind === 'eksik') { miniEksik(data); say('Mini oyun! Eksik harfi bul.'); }
   else if (kind === 'balon') { miniBalon(data); say('Mini oyun! Harfleri sırayla patlat.'); }
+  else if (kind === 'hece') { miniHece(data); say('Mini oyun! Heceleri birleştir.'); }
+  else if (kind === 'resim') { miniSec(data, 'resim'); say('Mini oyun! Resme uyan kelimeyi bul.'); }
+  else if (kind === 'dogru') { miniSec(data, 'dogru'); say('Mini oyun! Doğru yazılanı bul.'); }
+  else if (kind === 'hafiza') { miniHafiza(data); say('Mini oyun! Eşleri bul.'); }
   else { miniOrder(data.split(' '), '🧩 Kelimeleri sırala, cümleyi kur!', '', true); say('Mini oyun! Cümleyi kur. Cümle büyük harfle başlar, nokta ile biter.'); }
 }
 function miniDone() {
   if (!G || G.phase !== 'mini') return;
-  G.phase = 'between'; const m = G.mini, st = m.mist === 0 ? 3 : m.mist <= 2 ? 2 : 1;
-  addStars(st); S.stats.minis++; if (m.kind === 'balon' && m.mist === 0) S.stats.balloon++;
+  G.phase = 'between'; G.miniOk = true; const m = G.mini, st = m.mist === 0 ? 3 : m.mist <= 2 ? 2 : 1;
+  logAdd('minis'); task('mini'); addStars(st); S.stats.minis++; if (m.kind === 'balon' && m.mist === 0) S.stats.balloon++;
   sfx.word(); starPop(st, $('#mini'), 70); drawSideLila('happy', true); say(['Harika!', 'Çok iyiydi!', 'Süper oynadın!'][rnd(3)]);
-  save(); checkBadges();
+  if (G.arcade) { save(); checkBadges(); setTimeout(() => { if (G && G.arcade && G.phase === 'between') showArcade(`${'⭐'.repeat(st)} ${st} yıldız kazandın! Bir oyun daha?`); }, 1500); return; }
+  saveRun(); checkBadges();
   setTimeout(() => { if (G && G.phase === 'between') showReward(); }, 1300);
 }
+/* Serbest mini oyunlar: ana sayfadan, yolculuktan bağımsız oynanır (yarım kalan yolculuğa dokunmaz) */
+function showArcade(note) {
+  stopListen(); quiet(); G = null; delete document.body.dataset.theme; refreshHome(); show('home');
+  $('#arcNote').textContent = note || 'İstediğin oyunu seç, yıldız kazan!';
+  $('#arcGrid').innerHTML = Object.keys(MINI_AD).map(k => `<button data-k="${k}"><i>${MINI_AD[k][0]}</i>${MINI_AD[k][1]}</button>`).join('');
+  ov('ovArc', true);
+}
+function startArcade(kind) {
+  const data = miniData(kind, +S.settings.letters, []);
+  if (!data) { $('#arcNote').textContent = 'Bu oyun için biraz daha harf öğrenmek gerek. Başka bir oyun seç!'; return; }
+  audio(); quiet(); ov('ovArc', false);
+  G = { arcade: true, minis: [], stage: 0, round: 0, phase: 'between', paused: false, active: 0, stars: 0, maxStars: 0, bonus: 0, mist: 0, mic: 0, rounds: 0, combo: 0, clockShown: -1, lv0: petLevel(), badges: [] };
+  $('#stTime').textContent = '0:00'; $('#stStar').textContent = '0'; $('#btnSound').textContent = S.settings.sound ? '🔊' : '🔇';
+  document.body.dataset.theme = ASAMALAR[rnd(ASAMALAR.length)].theme;
+  show('game'); clearPlay();
+  $('#stages').innerHTML = `<div class="st cur"><i>${MINI_AD[kind][0]}</i><span>${MINI_AD[kind][1]}</span></div>`;
+  runMini(kind, data);
+}
 /* Sırala: harfleri (ya da kelimeleri) doğru sıraya diz */
-function miniOrder(tokens, title, clueHtml, isWord) {
+function miniOrder(tokens, title, clueHtml, isWord, done) {
   const m = G.mini, el = $('#mini'), w = isWord ? 'word' : ''; m.pos = 0;
   let ord = shuffle(tokens.map((_, i) => i));
   if (tokens.length > 1 && ord.every((v, i) => tokens[v] === tokens[i])) ord.push(ord.shift());
@@ -1291,9 +1599,68 @@ function miniOrder(tokens, title, clueHtml, isWord) {
     b.blur();
     if (low(b.textContent) !== low(tokens[m.pos])) return wrongTile(b);
     b.classList.add('used'); slots[m.pos].textContent = tokens[m.pos]; slots[m.pos].classList.add('full'); sfx.ok();
-    if (++m.pos >= tokens.length) miniDone();
+    if (++m.pos >= tokens.length) (done || miniDone)();
   };
   if (!isWord) m.key = ch => { const b = tiles.find(t => !t.classList.contains('used') && low(t.textContent) === ch); if (b) b.click(); };
+}
+/* Hece Birleştir: resmi görülen üç kelimenin hecelerini sıraya diz */
+function miniHece(words) {
+  let idx = 0;
+  const next = () => miniOrder(heceler(words[idx]), `🧱 Heceleri birleştir! (${idx + 1}/${words.length})`, `<div class="mEmoji">${EMO[words[idx]]}</div>`, true, () => {
+    idx++; sfx.read(); setTimeout(() => { if (!G || G.phase !== 'mini') return; idx >= words.length ? miniDone() : next(); }, 800);
+  });
+  next();
+}
+/* Resmi Bul / Doğrusunu Bul: resme uyan kelimeyi ya da doğru yazılmış olanı üç seçenekten seç */
+function miniSec(words, mode) {
+  const m = G.mini, el = $('#mini'), sel = +S.settings.letters; m.idx = 0;
+  const SIM = { b: 'd', d: 'b', m: 'n', n: 'm', ı: 'i', i: 'ı', o: 'ö', ö: 'o', u: 'ü', ü: 'u', s: 'ş', ş: 's', c: 'ç', ç: 'c', g: 'k', a: 'e', e: 'a', k: 't', t: 'k', p: 'b', l: 'r', r: 'l', y: 'v', v: 'y', z: 's', h: 'k', f: 'v' };
+  const bozuk = w => {   // iki yanlış yazım: komşu harfleri yer değiştir ya da benzer harfle değiştir
+    const out = new Set();
+    for (let k = 0; k < 60 && out.size < 2; k++) {
+      const c = [...w], i = rnd(c.length);
+      if (rnd(2) && i < c.length - 1 && c[i] !== c[i + 1]) [c[i], c[i + 1]] = [c[i + 1], c[i]]; else if (SIM[c[i]]) c[i] = SIM[c[i]]; else continue;
+      const x = c.join(''); if (x !== w && !HAVUZ.kelime.includes(x)) out.add(x);
+    }
+    return [...out];
+  };
+  const baska = w => {   // iki başka kelime: mümkünse öğrenilen harflerden ve benzer uzunlukta
+    const all = Object.keys(EMO).filter(k => k !== w && EMO[k] !== EMO[w]);
+    let c = all.filter(k => grupOf(k) <= sel && Math.abs(k.length - w.length) <= 2); if (c.length < 2) c = all;
+    return shuffle(c).slice(0, 2);
+  };
+  const next = () => {
+    const w = words[m.idx]; m.ok = w; m.lock = false;
+    el.innerHTML = `<div class="instr">${mode === 'resim' ? '🖼️ Resme uyan kelimeyi bul!' : '✅ Doğru yazılanı bul!'} (${m.idx + 1}/${words.length})</div><div class="mEmoji">${EMO[w]}</div><div class="tiles">${shuffle([w, ...(mode === 'resim' ? baska(w) : bozuk(w))]).map(c => `<button class="tile word">${c}</button>`).join('')}</div>`;
+  };
+  el.onclick = e => {
+    const b = e.target.closest('.tile'); if (!b || !G || G.phase !== 'mini' || m.lock) return;
+    b.blur();
+    if (b.textContent !== m.ok) return wrongTile(b);
+    m.lock = true; b.classList.add('ok'); sfx.ok(); m.idx++;
+    setTimeout(() => { if (!G || G.phase !== 'mini') return; m.idx >= words.length ? miniDone() : next(); }, 800);
+  };
+  m.key = ch => { const b = el.querySelectorAll('.tile')[+ch - 1]; if (b) b.click(); };
+  next();
+}
+/* Eş Bul: kapalı kartlarda resim ile kelimeyi eşleştir (ilk iki yanlış açış sayılmaz) */
+function miniHafiza(words) {
+  const m = G.mini, el = $('#mini'); let open = [], lock = false, found = 0, miss = 0;
+  const cards = shuffle(words.flatMap(w => [{ w, t: EMO[w], e: true }, { w, t: w, e: false }]));
+  el.innerHTML = `<div class="instr">🃏 Resim ile kelimeyi eşleştir!</div><div class="mem">${cards.map((c, i) => `<button class="memCard" data-i="${i}">?</button>`).join('')}</div>`;
+  const flip = (b, on) => { const c = cards[b.dataset.i]; b.textContent = on ? c.t : '?'; b.classList.toggle('open', on); b.classList.toggle('emo', on && c.e); };
+  el.onclick = e => {
+    const b = e.target.closest('.memCard'); if (!b || !G || G.phase !== 'mini' || lock || b.classList.contains('open')) return;
+    b.blur(); flip(b, true); sfx.ok(); open.push(b); if (open.length < 2) return;
+    const [x, y] = open; open = [];
+    if (cards[x.dataset.i].w === cards[y.dataset.i].w) {
+      x.classList.add('ok'); y.classList.add('ok'); sfx.read();
+      if (++found >= words.length) setTimeout(() => { if (G && G.phase === 'mini') miniDone(); }, 700);
+    } else {
+      lock = true; m.mist = Math.max(0, ++miss - 2);
+      setTimeout(() => { flip(x, false); flip(y, false); lock = false; }, 1000);
+    }
+  };
 }
 /* Eksik Harf: üç kelimede boş bırakılan harfi bul */
 function miniEksik(words) {
@@ -1346,7 +1713,7 @@ function showReward() {
   rwPick = null; $('#rwOk').disabled = true;
   const draw = () => {
     $('#rwLila').innerHTML = lilaSVG(Object.assign({}, S.wearing, rwPick ? { [c.id]: rwPick } : {}), 'happy');
-    $('#rwGrid').innerHTML = ITEMS[c.id].map(it => {
+    $('#rwGrid').innerHTML = ITEMS[c.id].filter(it => !it.price).map(it => {   // fiyatlı parçalar yalnızca yıldızla alınır
       const have = S.owned[c.id].includes(it.id);
       return `<button class="item ${rwPick === it.id ? 'sel' : ''}" data-id="${it.id}">
         <span class="badge ${have ? 'have' : ''}">${have ? 'Sende var' : 'Yeni!'}</span>
@@ -1361,9 +1728,9 @@ function takeReward() {
   const cat = ASAMALAR[G.stage].cat;
   if (!S.owned[cat].includes(rwPick)) S.owned[cat].push(rwPick);
   S.wearing[cat] = rwPick; save();
-  ov('ovReward', false); drawSideLila('happy', true); checkBadges();
-  G.stage++; G.round = 0;
-  if (G.stage >= ASAMALAR.length) finish(); else showIntro();
+  task('durak'); ov('ovReward', false); drawSideLila('happy', true); checkBadges();
+  G.stage++; G.round = 0; G.miniOk = false;
+  if (G.stage >= ASAMALAR.length) finish(); else { saveRun(); showIntro(); }
 }
 
 /* ---- bitiş ---- */
@@ -1373,10 +1740,10 @@ function finish() {
   const d = new Date(), day = d.toLocaleDateString('sv');
   const yest = new Date(d.getTime() - 864e5).toLocaleDateString('sv');
   if (S.lastDay !== day) { S.streak = S.lastDay === yest ? S.streak + 1 : 1; S.lastDay = day; }
-  S.plays++; if (g.mist <= 3) S.stats.perfect++; if (g.dikte) S.stats.dikte++;
+  logAdd('games'); S.plays++; if (g.mist <= 3) S.stats.perfect++; if (g.dikte) S.stats.dikte++;
   const newBest = !S.best || score > S.best.score || (score === S.best.score && time < S.best.time);
   const hadBest = !!S.best; if (newBest) S.best = { score, time };
-  save(); checkBadges();
+  S.run = null; save(); checkBadges();
   delete document.body.dataset.theme;
   $('#fTitle').textContent = S.name ? `Tebrikler, ${S.name}!` : 'Tebrikler!';
   $('#fScore').textContent = score; $('#fRing').style.setProperty('--p', score * 10);
@@ -1413,27 +1780,33 @@ function showHatch() {
 }
 
 /* ---- gardırop (final ekranında ve ana sayfadan) ---- */
+const FIYAT = { dress: 30, head: 25, shoes: 25, hand: 25, wings: 40 };   // oyunda kazanılmayan parçalar yıldızla alınabilir
 function mountWardrobe(el, title, solo) {
-  let cat = CATS[0].id;
+  let cat = CATS[0].id, note = '';
   const draw = () => {
     const c = CATS.find(x => x.id === cat);
-    el.innerHTML = `<h3>${title}</h3><div class="wLila">${lilaSVG(S.wearing, 'happy')}</div>
+    el.innerHTML = `<h3>${title} <span class="chip gold">⭐ ${S.coins}</span></h3><div class="wLila">${lilaSVG(S.wearing, 'happy')}</div>
       <div><div class="tabs">${CATS.map(x => `<button class="tab ${x.id === cat ? 'on' : ''}" data-cat="${x.id}">${x.icon} ${x.name}</button>`).join('')}</div>
       <div class="grid">${ITEMS[cat].map(it => {
         const have = S.owned[cat].includes(it.id), on = S.wearing[cat] === it.id;
-        return `<button class="item ${have ? '' : 'locked'} ${on ? 'on' : ''}" data-id="${it.id}" ${have ? '' : 'aria-disabled="true"'}>
-          ${have ? '' : '<span class="badge" style="background:#b9a8d8">🔒</span>'}<svg viewBox="${c.box}">${lilaInner({ [cat]: it.id })}</svg>${have ? it.name : 'Oyunda kazan'}</button>`;
+        return `<button class="item ${have ? '' : 'locked'} ${on ? 'on' : ''}" data-id="${it.id}">
+          ${have ? '' : '<span class="badge" style="background:#b9a8d8">🔒</span>'}<svg viewBox="${c.box}">${lilaInner({ [cat]: it.id })}</svg>${it.name}${have ? '' : `<span class="price">⭐ ${it.price || FIYAT[cat]}</span>`}</button>`;
       }).join('')}</div>
-      <p class="wHint">Giydirmek için dokun. Çıkarmak için tekrar dokun.</p></div>
+      <p class="wHint">${note || 'Giydirmek için dokun. Kilitli parçaları oyunda kazan ya da yıldızla al.'}</p></div>
       <div class="wardFoot"><button class="btn ghost small" data-act="photo">📸 Resmini kaydet</button>${solo ? '<button class="btn pink" data-act="home">🏠 Ana sayfa</button>' : ''}</div>`;
   };
   el.onclick = e => {
     const t = e.target.closest('[data-cat],[data-id],[data-act]'); if (!t) return;
+    note = '';
     if (t.dataset.cat) cat = t.dataset.cat;
     else if (t.dataset.act === 'photo') return savePhoto();
     else if (t.dataset.act === 'home') return goHome();
     else if (S.owned[cat].includes(t.dataset.id)) { S.wearing[cat] = S.wearing[cat] === t.dataset.id ? null : t.dataset.id; save(); audio(); sfx.ok(); }
-    else return;
+    else {
+      const it = ITEMS[cat].find(x => x.id === t.dataset.id), p = it && (it.price || FIYAT[cat]); if (!it) return; audio();
+      if (S.coins >= p) { S.coins -= p; S.owned[cat].push(it.id); S.wearing[cat] = it.id; save(); sfx.buy(); confetti(30); note = `${it.name} artık senin! 🎉`; checkBadges(); }
+      else { sfx.bad(); note = `${it.name} için ${p - S.coins} yıldız daha lazım. Oynayarak kazan!`; }
+    }
     draw();
   };
   draw();
@@ -1455,28 +1828,38 @@ function savePhoto() {
 
 /* ---- Belis'in Odası: yıldızlarla eşya al, odayı süsle ---- */
 function mountRoom() {
-  let cat = RCATS[0].id, note = '';
+  let yer = 'oda', cat = RCATS[0].id, note = '';
   const el = $('#roomWrap');
   const draw = () => {
-    const c = RCATS.find(x => x.id === cat);
-    el.innerHTML = `<div class="card roomCard"><h2>🛋️ Belis'in Odası</h2>${roomSVG()}</div>
+    const Y = YERLER[yer], c = Y.cats.find(x => x.id === cat), acik = bahceAcik();
+    const dolu = Y.cats.filter(x => S.room.on[x.id]).length;
+    el.innerHTML = `<div class="card roomCard"><h2>${Y.e} Belis'in ${Y.ad}</h2>
+      <div class="yerler"><button class="tab ${yer === 'oda' ? 'on' : ''}" data-yer="oda">🛋️ Oda</button><button class="tab ${yer === 'bahce' ? 'on' : ''} ${acik ? '' : 'kilit'}" data-yer="bahce">${acik ? '🌳' : '🔒'} Bahçe</button><span class="chip">${dolu}/${Y.cats.length} köşe süslü</span></div>
+      <svg class="room" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Belis'in ${Y.ad}">${Y.inner(S.room.on, true)}</svg></div>
       <div class="card shop"><div class="shopTop"><span class="bal">⭐ ${S.coins}</span><button class="btn pink small" data-act="home" style="box-shadow:0 4px 0 var(--pembe-d)">🏠 Ana sayfa</button></div>
-      <div class="tabs">${RCATS.map(x => `<button class="tab ${x.id === cat ? 'on' : ''}" data-cat="${x.id}">${x.icon} ${x.name}</button>`).join('')}</div>
+      <div class="tabs">${Y.cats.map(x => `<button class="tab ${x.id === cat ? 'on' : ''}" data-cat="${x.id}">${x.icon} ${x.name}${S.room.on[x.id] ? '' : '<i class="yeni"></i>'}</button>`).join('')}</div>
       <div class="grid">${ROOM[cat].map(it => {
         const have = S.room.owned[cat].includes(it.id), on = S.room.on[cat] === it.id;
-        return `<button class="item ${on ? 'on' : ''}" data-id="${it.id}"><svg viewBox="${c.box}">${roomInner({ [cat]: it.id }, false)}</svg>${it.name}<span class="price">${have ? (on ? '✓ Odada' : 'Sende var') : '⭐ ' + it.price}</span></button>`;
+        return `<button class="item ${on ? 'on' : ''}" data-id="${it.id}"><svg viewBox="${c.box}">${Y.inner({ [cat]: it.id }, false)}</svg>${it.name}<span class="price">${have ? (on ? '✓ Yerinde' : 'Sende var') : '⭐ ' + it.price}</span></button>`;
       }).join('')}</div>
-      <p class="wHint">${note || 'Oyunda kazandığın yıldızlarla eşya al!'}</p></div>`;
+      <p class="wHint">${note || (yer === 'oda' && !acik ? `Odanın ilk 8 köşesini süsle, bahçe açılsın: ${ODA8.filter(k => S.room.owned[k].length).length}/8` : 'Oyunda kazandığın yıldızlarla eşya al!')}</p></div>`;
   };
   el.onclick = e => {
-    const t = e.target.closest('[data-cat],[data-id],[data-act]'); if (!t) return;
+    const t = e.target.closest('[data-yer],[data-cat],[data-id],[data-act]'); if (!t) return;
     audio(); note = '';
     if (t.dataset.act === 'home') return goHome();
-    if (t.dataset.cat) cat = t.dataset.cat;
+    if (t.dataset.yer) {
+      if (t.dataset.yer === 'bahce' && !bahceAcik()) { sfx.bad(); note = `🔒 Bahçe, odanın ilk 8 köşesi süslenince açılır: ${ODA8.filter(k => S.room.owned[k].length).length}/8`; }
+      else if (t.dataset.yer !== yer) { yer = t.dataset.yer; cat = YERLER[yer].cats[0].id; sfx.ok(); }
+    }
+    else if (t.dataset.cat) cat = t.dataset.cat;
     else {
-      const it = ROOM[cat].find(x => x.id === t.dataset.id), R = S.room;
+      const it = ROOM[cat].find(x => x.id === t.dataset.id), R = S.room, once = bahceAcik();
       if (R.owned[cat].includes(it.id)) { R.on[cat] = R.on[cat] === it.id ? null : it.id; sfx.ok(); }
-      else if (S.coins >= it.price) { S.coins -= it.price; R.owned[cat].push(it.id); R.on[cat] = it.id; sfx.buy(); confetti(30); note = `${it.name} odana kondu! 🎉`; }
+      else if (S.coins >= it.price) {
+        S.coins -= it.price; R.owned[cat].push(it.id); R.on[cat] = it.id; sfx.buy(); confetti(30); note = `${it.name} ${yer === 'oda' ? 'odana' : 'bahçene'} kondu! 🎉`;
+        if (!once && bahceAcik()) { note = '🌳 Odan harika oldu! Bahçe açıldı, yukarıdaki Bahçe düğmesine dokun.'; setTimeout(() => { confetti(90); sfx.win(); toast('🌳 Bahçe açıldı!'); }, 500); }
+      }
       else { sfx.bad(); note = `${it.name} için ${it.price - S.coins} yıldız daha lazım. Oynayarak kazan!`; draw(); const b = el.querySelector(`[data-id="${it.id}"]`); if (b) b.classList.add('no'); return; }
       save(); checkBadges();
     }
@@ -1493,7 +1876,7 @@ function mountAlbum() {
   $('#albHome').onclick = goHome; show('album');
 }
 
-function goHome() { stopListen(); quiet(); G = null; delete document.body.dataset.theme; ['ovIntro', 'ovReward', 'ovPause', 'ovPet'].forEach(o => ov(o, false)); save(); refreshHome(); show('home'); }
+function goHome() { stopListen(); quiet(); G = null; delete document.body.dataset.theme; ['ovIntro', 'ovReward', 'ovPause', 'ovPet', 'ovArc'].forEach(o => ov(o, false)); save(); refreshHome(); show('home'); }
 
 /* ---------------- ZAMANLAYICI ---------------- */
 let lastTick = performance.now();
@@ -1501,13 +1884,13 @@ setInterval(() => {
   const now = performance.now(), dt = Math.min(250, now - lastTick); lastTick = now;
   if (!G || G.paused) return;
   if (G.phase === 'type') {
-    G.left -= dt; G.active += dt; G.idle += dt;
+    G.left -= dt; G.active += dt; G.idle += dt; logAdd('ms', dt);
     const p = Math.max(0, G.left / G.total), f = $('#fill');
     f.style.width = (p * 100) + '%'; f.className = 'fill' + (p < .2 ? ' low' : p < .45 ? ' mid' : '');
     $('#secs').textContent = '⏳ ' + Math.ceil(Math.max(0, G.left) / 1000);
     if (G.left <= 0) timeUp();
     else if (G.idle > G.hintAfter) setHint(low(G.chars[G.i]));
-  } else if (['read', 'quiz', 'mini'].includes(G.phase)) G.active += dt;
+  } else if (['read', 'quiz', 'mini'].includes(G.phase)) { G.active += dt; logAdd('ms', dt); }
   const s = Math.floor(G.active / 1000);
   if (s !== G.clockShown) { G.clockShown = s; $('#stTime').textContent = fmtTime(G.active); }
 }, 50);
@@ -1522,12 +1905,18 @@ document.addEventListener('keydown', e => {
   if (e.key.length === 1) onChar(e.key);
 });
 const begin = dikte => { S.name = $('#nameIn').value.trim(); save(); startGame(dikte); };
-$('#btnPlay').onclick = () => begin(false);
+$('#btnPlay').onclick = () => { if (runOk()) { S.name = $('#nameIn').value.trim(); resumeGame(); } else begin(false); };
+$('#btnFresh').onclick = () => begin(false);
 $('#btnDikte').onclick = () => begin(true);
 $('#nameIn').addEventListener('input', e => { S.name = e.target.value.trim(); save(); });
 $('#btnWard').onclick = () => { mountWardrobe($('#soloWard'), 'Lila\'nın Gardırobu', true); show('wardrobe'); };
 $('#btnRoom').onclick = $('#btnRoom2').onclick = () => { quiet(); mountRoom(); };
 $('#btnAlbum').onclick = mountAlbum;
+$('#btnArc').onclick = () => { S.name = $('#nameIn').value.trim(); showArcade(); };
+$('#arcGrid').onclick = e => { const b = e.target.closest('[data-k]'); if (b) startArcade(b.dataset.k); };
+$('#arcHome').onclick = goHome;
+$('#homeTasks').onclick = e => { if (e.target.closest('#btnGift')) takeGift(); };
+$('#petBtns').onclick = e => { if (e.target.closest('#btnFeed')) feedPet(); else if (e.target.closest('#btnLove')) lovePet(); };
 $('#inGo').onclick = () => { introAt = 0; closeIntro(); };
 $('#rwOk').onclick = takeReward;
 $('#petOk').onclick = () => ov('ovPet', false);
@@ -1543,6 +1932,11 @@ $('#btnAgain').onclick = () => startGame(false);
 $('#btnHome2').onclick = goHome;
 $('#btnSet').onclick = () => {
   const weak = weakLetters();
+  const days = Array.from({ length: 7 }, (_, i) => dayAdd(today(), i - 6)), L = days.map(d => S.log[d] || LOG0());
+  const sum = k => L.reduce((n, x) => n + (x[k] || 0), 0), mx = Math.max(60000, ...L.map(x => x.ms));
+  $('#weekRep').innerHTML = `${L.filter(x => x.ms > 0).length} gün oynadı · ${Math.round(sum('ms') / 60000)} dk · ${sum('reads')} okuma · ${sum('minis')} mini oyun · ${sum('stars')} ⭐ · ${sum('mist')} yanlış tuş
+    <div class="week">${L.map((x, i) => `<div><i style="height:${Math.round(x.ms / mx * 46)}px"></i>${new Date(days[i] + 'T12:00').toLocaleDateString(TR, { weekday: 'short' })}</div>`).join('')}</div>`;
+  $('#setBackup').value = ''; 
   $('#weakRep').innerHTML = weak.length ? weak.map(x => `<b>${x.c}</b> %${Math.round(x.r * 100)} yanlış`).join(' &nbsp; ') : (Object.keys(S.letters).length ? 'Belirgin bir zorluk görünmüyor. 👍' : 'Henüz yeterli veri yok; birkaç oyundan sonra burada görünür.');
   $('#setLet').value = S.settings.letters; $('#setSpd').value = S.settings.speed; $('#setCustom').value = S.custom.join('\n');
   $('#setMic').checked = S.settings.mic && !!SRClass; $('#setMic').disabled = !SRClass; $('#setSnd').checked = S.settings.sound;
@@ -1556,8 +1950,24 @@ $('#setOk').onclick = () => {
   S.settings.mic = $('#setMic').checked; S.settings.sound = $('#setSnd').checked; S.settings.voice = $('#setVoice').checked; micBlocked = false;
   save(); ov('ovSet', false);
 };
+$('#bkOut').onclick = () => {
+  const code = 'LILA1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  $('#setBackup').value = code; $('#setBackup').select(); $('#bkNote').textContent = 'Kod oluşturuldu. Tamamını kopyalayıp saklayın ya da diğer cihazda "Koddan yükle" ile kullanın.';
+  try { navigator.clipboard.writeText(code).then(() => { $('#bkNote').textContent = 'Kod oluşturuldu ve panoya kopyalandı.'; }, () => {}); } catch (e) {}
+};
+$('#bkIn').onclick = () => {
+  try {
+    const v = $('#setBackup').value.trim(); if (!v.startsWith('LILA1:')) throw 0;
+    const raw = JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))));
+    if (!raw || typeof raw !== 'object' || !raw.settings || !raw.owned) throw 0;
+    if (!confirm('Bu cihazdaki kayıt silinip yedekteki kayıt yüklensin mi?')) return;
+    S = raw; save(); location.reload();
+  } catch (e) { $('#bkNote').textContent = 'Kod okunamadı. Tamamını kopyaladığınızdan emin olun.'; }
+};
 $('#setReset').onclick = () => { if (confirm('Tüm ödüller, yıldızlar, rozetler ve ayarlar silinsin mi?')) { S = DEFAULTS(); save(); refreshHome(); ov('ovSet', false); } };
 
+if (S.pet && S.seen && S.seen < dayAdd(today(), -2)) setTimeout(() => toast(`${PET[S.pet].e} ${PET[S.pet].n} seni çok özledi!`), 900);
+S.seen = today();
 buildKb(); refreshHome();
 </script>
 </body>
