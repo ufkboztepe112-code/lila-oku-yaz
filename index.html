@@ -312,7 +312,7 @@ h1,h2,h3,p{margin:0}
 .item.t2{border-color:#ffcf5c;background:linear-gradient(#fffdf0,#fff1c4)}
 .item.t1 .price{color:#2f6fd6}
 .item.t2 .price{color:#c26a00}
-.item.t1.on,.item.t2.on{border-color:var(--pembe)}
+.item.t1.on,.item.t2.on,.item.t1.sel,.item.t2.sel{border-color:var(--pembe)}
 .item.locked.t1 svg,.item.locked.t2 svg{filter:grayscale(.3) opacity(.8)}
 .eggs{display:flex;gap:14px;justify-content:center;margin:18px 0}
 .egg{width:130px;height:150px;border:4px solid var(--cizgi);border-radius:26px;background:#fdfaff;padding:8px}
@@ -2235,19 +2235,32 @@ function miniFark(lv) {
 }
 
 /* ---- ödül ---- */
-let rwPick = null;
+let rwPick = null, rwBonus = 0;
+/* Ödül seçenekleri: henüz sahip olunmayan 4 parça. Durak ilerledikçe Nadir ve Efsane parçalar da çıkar. */
+function rewardOpts(cat, stage) {
+  const yok = t => shuffle(ITEMS[cat].filter(it => (it.t || 0) === t && !S.owned[cat].includes(it.id)));
+  const h = [yok(0), yok(1), yok(2)];
+  const kac = stage >= 8 ? [1, 2, 1] : stage >= 4 ? [2, 2, 0] : [3, 1, 0];   // [sıradan, nadir, efsane]
+  let out = []; kac.forEach((n, t) => out.push(...h[t].splice(0, n)));
+  for (const t of stage >= 8 ? [1, 0, 2] : [0, 1]) out.push(...h[t].splice(0, 4 - out.length));   // eksik kalırsa öbür kademelerden tamamla
+  if (!out.length && stage < 8) out = h[2].slice(0, 4);
+  return out.sort((a, b) => (a.t || 0) - (b.t || 0));
+}
+const RW_BONUS = 25;
 function showReward() {
   G.phase = 'reward'; clearPlay(); confetti(50); sfx.win();
   const a = ASAMALAR[G.stage], c = CATS.find(x => x.id === a.cat);
   $('#rwSub').textContent = `${a.place} durağını bitirdin! Lila için bir ${low(c.name)} seç.`;
   say(`Ödül zamanı! Lila için bir ${low(c.name)} seç.`);
   rwPick = null; $('#rwOk').disabled = true;
+  let opts = rewardOpts(c.id, G.stage); rwBonus = 0;
+  if (!opts.length) { opts = shuffle(ITEMS[c.id]).slice(0, 4); rwBonus = RW_BONUS; $('#rwSub').textContent = `${a.place} durağını bitirdin! Bütün parçalar sende, ${RW_BONUS} yıldız da hediye! Birini giydir.`; }
   const draw = () => {
     $('#rwLila').innerHTML = lilaSVG(Object.assign({}, S.wearing, rwPick ? { [c.id]: rwPick } : {}), 'happy');
-    $('#rwGrid').innerHTML = ITEMS[c.id].filter(it => !it.price).map(it => {   // fiyatlı parçalar yalnızca yıldızla alınır
-      const have = S.owned[c.id].includes(it.id);
-      return `<button class="item ${rwPick === it.id ? 'sel' : ''}" data-id="${it.id}">
-        <span class="badge ${have ? 'have' : ''}">${have ? 'Sende var' : 'Yeni!'}</span>
+    $('#rwGrid').innerHTML = opts.map(it => {
+      const have = S.owned[c.id].includes(it.id), T = TIER[it.t || 0];
+      return `<button class="item ${it.t ? 't' + it.t : ''} ${rwPick === it.id ? 'sel' : ''}" data-id="${it.id}">
+        ${T ? `<span class="tier">${T.e} ${T.n}</span>` : ''}<span class="badge ${have ? 'have' : ''}">${have ? 'Sende var' : 'Yeni!'}</span>
         <svg viewBox="${c.box}">${lilaInner({ [c.id]: it.id })}</svg>${it.name}</button>`;
     }).join('');
   };
@@ -2258,7 +2271,7 @@ function takeReward() {
   if (!rwPick || !G) return;
   const cat = ASAMALAR[G.stage].cat;
   if (!S.owned[cat].includes(rwPick)) S.owned[cat].push(rwPick);
-  S.wearing[cat] = rwPick; save();
+  S.wearing[cat] = rwPick; if (rwBonus) { S.coins += rwBonus; rwBonus = 0; } save();
   task('durak'); ov('ovReward', false); drawSideLila('happy', true); checkBadges();
   G.stage++; G.round = 0; G.miniOk = false;
   if (G.stage >= ASAMALAR.length) finish(); else { saveRun(); showIntro(); }
