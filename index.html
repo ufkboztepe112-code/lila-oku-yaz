@@ -531,6 +531,7 @@ h1,h2,h3,p{margin:0}
   <h2>🎁 Ödül zamanı!</h2><p id="rwSub"></p>
   <div class="rwBody"><div class="rwLila" id="rwLila"></div><div class="grid" id="rwGrid"></div></div>
   <button class="btn pink big" id="rwOk" disabled>Bunu istiyorum!</button>
+  <div><button class="btn ghost small" id="rwSkip" style="margin-top:12px">⭐ Yıldız toplamaya devam et</button></div>
 </div></div>
 
 <div class="overlay" id="ovPet"><div class="card sheet" style="max-width:560px">
@@ -2277,6 +2278,14 @@ function showReward() {
   $('#rwGrid').onclick = e => { const b = e.target.closest('.item'); if (!b) return; rwPick = b.dataset.id; sfx.ok(); draw(); };
   $('#rwGrid').scrollTop = 0; draw(); ov('ovReward', true);
 }
+/* Parça almadan devam: yıldızlar birikir, sonraki duraklarda ya da gardıropta harcanır */
+function skipReward() {
+  if (!G || G.phase !== 'reward') return;
+  rwPick = null; if (rwBonus) { S.coins += rwBonus; rwBonus = 0; } save(); sfx.ok();
+  task('durak'); ov('ovReward', false); drawSideLila('happy', true); checkBadges();
+  G.stage++; G.round = 0; G.miniOk = false;
+  if (G.stage >= ASAMALAR.length) finish(); else { saveRun(); showIntro(); }
+}
 function takeReward() {
   if (!rwPick || !G) return;
   const cat = ASAMALAR[G.stage].cat, it = ITEMS[cat].find(x => x.id === rwPick);
@@ -2482,7 +2491,7 @@ $('#stages').onclick = e => { if (e.target.closest('[data-arc]') && G && G.arcad
 $('#homeTasks').onclick = e => { if (e.target.closest('#btnGift')) takeGift(); };
 $('#petBtns').onclick = e => { if (e.target.closest('#btnFeed')) feedPet(); else if (e.target.closest('#btnLove')) lovePet(); };
 $('#inGo').onclick = () => { introAt = 0; closeIntro(); };
-$('#rwOk').onclick = takeReward;
+$('#rwOk').onclick = takeReward; $('#rwSkip').onclick = skipReward;
 $('#petOk').onclick = () => ov('ovPet', false);
 $('#micBtn').onclick = () => { audio(); listen(); };
 $('#btnRead').onclick = e => { e.currentTarget.blur(); readDone(false); };
